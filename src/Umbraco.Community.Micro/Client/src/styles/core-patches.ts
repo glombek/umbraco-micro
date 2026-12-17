@@ -436,4 +436,135 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// Rollback: versions above the selected version instead of beside it, and its alias/value table as
+	// a list, each value under its alias.
+	patchElementStyles(
+		'umb-content-rollback-modal',
+		css`
+			@media ${narrow} {
+				#main {
+					flex-direction: column;
+					height: auto;
+				}
+				#box-left {
+					flex: none;
+					max-width: none;
+					height: auto;
+					max-height: 40dvh;
+				}
+				#box-right {
+					flex: none;
+					height: auto;
+					overflow: visible;
+				}
+				.rollback-item {
+					flex-wrap: wrap;
+					gap: var(--uui-size-space-3);
+					padding: var(--uui-size-space-4);
+				}
+				uui-table,
+				uui-table-row,
+				uui-table-cell {
+					display: block;
+				}
+				uui-table-head,
+				uui-table-column {
+					display: none;
+				}
+				uui-table-row {
+					padding: var(--uui-size-space-3) var(--uui-size-space-4);
+					border-top: 1px solid var(--uui-color-border);
+					border-radius: 0;
+				}
+				uui-table-head-cell,
+				uui-table-cell {
+					border: none !important;
+					border-radius: 0 !important;
+				}
+				uui-table-cell {
+					height: auto;
+					padding: 0;
+					overflow-wrap: anywhere;
+				}
+				uui-table-cell:first-child {
+					font-weight: 700;
+					margin-bottom: var(--uui-size-space-1);
+				}
+			}
+		`,
+	);
+
+	// Redirect URL management: one card per redirect, from above to, with the culture and date
+	// underneath and delete on the right.
+	patchElementStyles(
+		'umb-dashboard-redirect-management',
+		css`
+			@media ${narrow} {
+				:host {
+					padding: var(--uui-size-space-4);
+				}
+				#redirect-actions {
+					flex-wrap: wrap;
+					gap: var(--uui-size-space-3);
+				}
+				#search-wrapper {
+					flex: 1 1 100%;
+				}
+				#search-wrapper uui-input {
+					flex: 1;
+					min-width: 0;
+				}
+				uui-table {
+					display: block;
+				}
+				uui-table-head {
+					display: none;
+				}
+				uui-table-row {
+					display: grid;
+					grid-template-columns: 24px minmax(0, 1fr) auto;
+					grid-template-areas:
+						'from from actions'
+						'arrow to actions'
+						'culture date actions';
+					column-gap: var(--uui-size-space-2);
+					padding: var(--uui-size-space-3) var(--uui-size-space-4);
+					border-top: 1px solid var(--uui-color-border);
+					border-radius: 0;
+				}
+				uui-table-row:first-of-type {
+					border-top: none;
+				}
+				uui-table-cell {
+					display: block;
+					padding: 0;
+					height: auto;
+					border: none;
+					overflow-wrap: anywhere;
+				}
+				uui-table-cell:nth-child(1) {
+					grid-area: culture;
+					color: var(--uui-color-text-alt);
+				}
+				uui-table-cell:nth-child(2) {
+					grid-area: from;
+				}
+				uui-table-cell:nth-child(3) {
+					grid-area: arrow;
+				}
+				uui-table-cell:nth-child(4) {
+					grid-area: to;
+				}
+				uui-table-cell:nth-child(5) {
+					grid-area: date;
+					font-size: var(--uui-type-small-size);
+					color: var(--uui-color-text-alt);
+				}
+				uui-table-cell:nth-child(6) {
+					grid-area: actions;
+					align-self: center;
+				}
+			}
+		`,
+	);
 }

@@ -5,6 +5,8 @@
 - Drill-down rows show core's entity signs, as tree rows do: pending changes, scheduled publishing and restricted access. They replace Micro's own lock.
 - Going up a drill-down level marks, and scrolls to, the row you came through.
 - On touch screens, tree rows in the navigator always show their … and + actions. Core only shows them on hover, or once the item is open.
+- The rollback dialog stacks its versions above the selected version, with each value under its alias.
+- Redirect URL management shows a card per redirect.
 - Drill-down levels stop listening for tree changes once they close.
 
 ## 0.2.0-alpha

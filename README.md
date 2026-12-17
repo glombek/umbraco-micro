@@ -26,7 +26,8 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
 - **Dialogs fit.** The publish, unpublish, schedule, publish with descendants and references dialogs drop their 460–600px minimum widths, and the schedule dialog's dates stack. Dialog padding is smaller and the buttons wrap.
 - **No hover needed.** Phones can't hover, so on touch screens the actions that core shows on hover are always visible. That covers the … and + on tree rows, the remove button on picked media, actions on content cards, and copy, settings and delete on blocks. Block list rows put the actions beside the label, and leave out Edit, which does the same as tapping the row.
 - **Info views fit.** The Info views of documents, media, elements, blueprints and data types, and the user, user group and relation type editors, are one column instead of content plus a 350px column.
-- **Tables become cards.** Core's tables (languages, user groups, extensions, index search results, list views in table mode...) show one card per row, with each value under its column name.
+- **Tables become cards.** Core's tables (languages, user groups, extensions, index search results, list views in table mode...) show one card per row, with each value under its column name. Redirect URL management shows a card per redirect.
+- **Rollback fits.** The rollback dialog lists versions above the one you picked, and shows its values as a list, each under its alias, instead of a two-column table beside the versions.
 - **Lists fit.** Content list views show one card per row, and media grids two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
   - Log Viewer › Overview is a single column with the error and level counts first.
@@ -87,7 +88,7 @@ This is a few hours' work, so expect rough edges:
 - **The top level is still core's tree.** The drill-down starts at the first chevron you tap. The section's top level is core's sidebar with taller rows, and opening an item there expands the tree inline to show where you are. Pickers inside modals still expand inline too, with the larger chevron.
 - **It depends on core internals.** The header, `umb-app`'s min-width and the editor fixes reach into core's shadow DOM markup, and the log viewer context is found by its token's alias, because the token isn't exported. A minor Umbraco release could break any of these. Every selector is narrow-only, so a break degrades to core's layout rather than to a broken desktop.
 - **Footers can take three lines.** In a modal, Close, Save and preview, Save, and Save and publish wrap onto up to three rows.
-- **Only `umb-table` becomes cards.** Tables built some other way (directly with `uui-table`) still squeeze or scroll sideways.
+- **Other packages' tables aren't cards.** Core's `umb-table` becomes cards, and so do the two core screens that build their own tables (rollback and redirect URLs). Tables that other packages build with `uui-table` still squeeze or scroll sideways.
 - **Block rows are crowded.** With their actions always showing, block list labels are cut short. Micro drops the Edit action on phones, because tapping the row opens the same editor, but settings, copy and delete still take a third of the row.
 - **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
