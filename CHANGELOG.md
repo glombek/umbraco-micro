@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **CI.** A GitHub Actions workflow builds and packs the package, and runs the e2e suite against the Umbraco 17, 18 and 19 test sites.
 - **The tab bar steps aside while you type.** On a touch screen, tapping into a text field hides the tab bar, so the editor gets that height back above the keyboard; it returns when the field loses focus. A field that focuses itself as a page loads doesn't count, since no keyboard opens for it.
 - Workspaces with nothing in their footer (the Document Types collection, the Search overview) no longer leave a blank band above the tab bar.
 - **Tidier phone shell, closer to the design mockups.** The More tab shows an ellipsis (core's "more" symbol) sized like the other tab icons, instead of a µ that read as the Packages icon. The More sheet is headed "More", has a line between sections and highlights the open section across its full width.

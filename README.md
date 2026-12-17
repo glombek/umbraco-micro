@@ -112,6 +112,8 @@ MICRO_UMBRACO=17 MICRO_BASE_URL=https://localhost:5052 npx playwright test
 
 The suite logs in, then checks the phone layout at 390×844 and that desktop at 1280×800 still has core's layout. On the phone it covers the navigator, back and the rail, the drill-down, More, installability, modal stacking, dialogs fitting, renaming and publishing a page, Log Viewer and Search. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
 
+GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite against all three test sites on every push.
+
 ## Known gaps
 
 This is a few hours' work, so expect rough edges:

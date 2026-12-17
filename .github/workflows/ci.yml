@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  pack:
+    name: Build and pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Umbraco.Community.Micro/Client/package-lock.json
+      - name: Build the client
+        working-directory: src/Umbraco.Community.Micro/Client
+        run: npm ci && npm run build
+      - name: Pack
+        run: dotnet pack src/Umbraco.Community.Micro -c Release -o artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/*.nupkg
+
+  e2e:
+    name: E2E on Umbraco ${{ matrix.umbraco }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - umbraco: 19
+            project: Umbraco.Community.Micro.TestSite
+            url: http://localhost:5050
+          - umbraco: 18
+            project: Umbraco.Community.Micro.TestSite18
+            url: https://localhost:5051
+          - umbraco: 17
+            project: Umbraco.Community.Micro.TestSite17
+            url: https://localhost:5052
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            src/Umbraco.Community.Micro/Client/package-lock.json
+            tests/e2e/package-lock.json
+      - name: Build the client
+        working-directory: src/Umbraco.Community.Micro/Client
+        run: npm ci && npm run build
+      # Umbraco 17 and 18 only sign in over HTTPS.
+      - name: Create a development certificate
+        if: startsWith(matrix.url, 'https')
+        run: dotnet dev-certs https
+      - name: Build the test site
+        run: dotnet build src/${{ matrix.project }}
+      - name: Start the test site
+        working-directory: src/${{ matrix.project }}
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          nohup dotnet run --no-build --no-launch-profile --urls ${{ matrix.url }} > "$RUNNER_TEMP/site.log" 2>&1 &
+          # The first start installs Umbraco and the Clean starter kit.
+          for i in $(seq 1 60); do
+            if curl -ksf -o /dev/null ${{ matrix.url }}/umbraco; then echo "Site is up"; exit 0; fi
+            sleep 5
+          done
+          echo "The site didn't start"; tail -50 "$RUNNER_TEMP/site.log"; exit 1
+      - name: Install Playwright
+        working-directory: tests/e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Run the e2e suite
+        working-directory: tests/e2e
+        env:
+          MICRO_UMBRACO: ${{ matrix.umbraco }}
+          MICRO_BASE_URL: ${{ matrix.url }}
+        # One retry: a run straight after install can fail while the site is still building its indexes.
+        run: npx playwright test --retries 1 --trace retain-on-failure
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-umbraco-${{ matrix.umbraco }}
+          path: |
+            tests/e2e/test-results
+            ${{ runner.temp }}/site.log
