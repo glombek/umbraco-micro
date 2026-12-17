@@ -173,3 +173,19 @@ test("a document's footer buttons fit on one row", async ({ page }) => {
 	);
 	expect(new Set(tops).size).toBe(1);
 });
+
+test.describe('on a 360px phone', () => {
+	test.use({ viewport: { width: 360, height: 780 } });
+
+	test("an editor's view tabs share the name's row", async ({ page }) => {
+		await open(page, `section/content/workspace/document/edit/${FEATURES}`);
+		const name = page.locator('#name-input input').first();
+		await expect(name).toBeVisible();
+		const tab = page.locator("umb-workspace-editor uui-tab-group[slot='navigation'] uui-tab").first();
+		await expect(tab).toBeVisible();
+		const nameBox = (await name.boundingBox())!;
+		const tabBox = (await tab.boundingBox())!;
+		expect(tabBox.y).toBeLessThan(nameBox.y + nameBox.height);
+		expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(360);
+	});
+});

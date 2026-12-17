@@ -14,12 +14,25 @@ export function patchCoreStyles() {
 				uui-tab-group[slot='navigation'] uui-tab {
 					font-size: 0;
 					min-width: 48px;
+					--uui-tab-padding-horizontal: var(--uui-size-3);
 				}
 				uui-tab-group[slot='navigation'] div[slot='icon'] {
 					font-size: var(--uui-type-default-size, 14px);
 				}
 				umb-badge {
 					font-size: var(--uui-type-small-size, 12px);
+				}
+			}
+		`,
+	);
+
+	// Tabs: core's 70px minimum is for labelled tabs; icon-only view tabs need 48px (see above).
+	patchElementStyles(
+		'uui-tab',
+		css`
+			@media ${narrow} {
+				#button {
+					min-width: 48px;
 				}
 			}
 		`,
