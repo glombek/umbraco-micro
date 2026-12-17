@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@umbraco-cms/backoffice/umbraco-package-schema.json",
   "id": "Umbraco.Community.Micro",
   "name": "Umbraco Micro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "allowTelemetry": true,
   "extensions": [
     {

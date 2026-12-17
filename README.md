@@ -95,6 +95,10 @@ This is a few hours' work, so expect rough edges:
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Licence
 
 [MIT](LICENSE)

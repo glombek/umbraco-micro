@@ -13,7 +13,7 @@
     <Title>Umbraco Micro</Title>
     <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals from the left.</Description>
     <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
-    <Version>0.1.0-alpha</Version>
+    <Version>0.2.0-alpha</Version>
     <PackageIcon>icon.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.2.0-alpha
+
+Phone navigation and the rest of the backoffice's chrome, so that more than the editors fits a phone.
+
+- **Drill-down navigator.** A tree item's expand chevron is a 48px target on the right of its row, and opens the item's children as a screen of their own, with an up button. Rows keep their … and + actions. The open item is highlighted, unpublished documents are dimmed and protected ones show a lock. Lists load 50 at a time and reload after create, delete, move or sort. In an editor, back names the level you came from and returns to it.
+- **Pinned tabs.** Pin up to four sections from the More sheet to choose the tab bar's tabs. Pins are kept in the browser.
+- **Menus are sheets.** Dropdown menus, such as the … entity actions, open along the bottom of the screen above the tab bar.
+- **Dialogs fit.** Publish, unpublish, schedule, publish with descendants and references dialogs drop their 460–600px minimum widths. Dialog padding is smaller and their buttons wrap.
+- **Tables become cards.** `umb-table` rows show each value under its column name.
+- **Lists and views fit.** Content list views show one card per row and media grids two per row. Collection toolbars scroll sideways when their filters don't fit. Info and details views are one column. Workspace view tabs move to their own row when they'd crowd the name.
+- **No hover needed.** On touch screens, actions that core only shows on hover are always visible. Block list rows put them beside the label and drop Edit, which does the same as tapping the row.
+- **Sideways phones.** Screens under 500px tall get the phone layout too, with an icon-only tab bar and shorter headers.
+- **Add to Home Screen.** A web app manifest, µ icons and a theme colour, so the backoffice can be installed and opens standalone.
+- **Tests.** The Playwright suite covers the drill-down, pins, menus, dialogs, tables and installability, and waits on the publish request rather than its toast.
+
+## 0.1.0-alpha
+
+The barebones phone layout for Umbraco 19.
+
+- Bottom tab bar with a More sheet in place of the header.
+- Navigator and editor screens for every core section, with back and a rail to the open editor.
+- Sidebar modals stack from the right with a 10px strip of each layer showing.
+- Editor headers, tabs and footers fit a phone.
+- Log Viewer search and the Search index list replaced in their own places with phone views.
+- Playwright end-to-end tests for phone and desktop.
