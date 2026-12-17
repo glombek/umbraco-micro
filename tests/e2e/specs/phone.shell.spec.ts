@@ -50,3 +50,13 @@ test('More lists every section and switches to it', async ({ page }) => {
 	await expect(page).toHaveURL(/section\/settings/);
 	await expect(sheet).toBeHidden();
 });
+
+test('can be added to the home screen as an app', async ({ page }) => {
+	await open(page, 'section/content');
+	const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+	const manifest = await (await page.request.get(href!)).json();
+	expect(manifest.display).toBe('standalone');
+	expect(manifest.start_url).toBe('/umbraco/');
+	const cdp = await page.context().newCDPSession(page);
+	expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
+});
