@@ -17,3 +17,9 @@ test('desktop keeps the core Log Viewer and Search tables', async ({ page }) => 
 	await expect(page.locator('umb-micro-search-index-list-view')).toHaveCount(0);
 	await expect(page.locator('umb-search-root-collection-view')).toBeVisible();
 });
+
+test('desktop tables keep their header row', async ({ page }) => {
+	await page.goto('/umbraco/section/settings/workspace/language-root');
+	await page.waitForLoadState('networkidle');
+	await expect(page.locator('umb-table uui-table-head')).toBeVisible();
+});

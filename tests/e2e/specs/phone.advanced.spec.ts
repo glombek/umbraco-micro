@@ -28,3 +28,13 @@ test('Search lists the indexes as cards that open the index', async ({ page }) =
 	await view.getByText('Umb_Content', { exact: true }).click();
 	await expect(page).toHaveURL(/search-index\/edit\/Umb_Content/);
 });
+
+test('tables become cards with each value under its column name', async ({ page }) => {
+	await open(page, 'section/settings/workspace/language-root');
+	const cell = page.locator('umb-table uui-table-cell[data-label="ISO Code"]').first();
+	await expect(cell).toContainText('en-US');
+	await expect(page.locator('umb-table uui-table-head')).toBeHidden();
+	const label = await cell.evaluate((el) => getComputedStyle(el, '::before').content);
+	expect(label).toBe('"ISO Code"');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
