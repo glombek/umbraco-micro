@@ -7,20 +7,26 @@ test('renames and publishes a page', async ({ page }) => {
 	await open(page, url);
 	const original = await name().inputValue();
 	const publish = page.getByRole('button', { name: 'Save and publish' }).first();
+	/** Clicks Save and publish and waits for the server to publish (the toast can come and go quickly). */
+	const saveAndPublish = async () => {
+		const published = page.waitForResponse(
+			(r) => r.request().method() === 'PUT' && /\/document\/[^/]+\/(update-and-)?publish$/.test(new URL(r.url()).pathname),
+		);
+		await publish.click();
+		expect((await published).ok()).toBe(true);
+	};
 
 	try {
 		await name().fill(`${original} (phone test)`);
 		await expect(publish).toBeInViewport();
-		await publish.click();
-		await expect(page.getByText('Document published').first()).toBeVisible();
+		await saveAndPublish();
 
 		await open(page, url);
 		await expect(name()).toHaveValue(`${original} (phone test)`);
 	} finally {
 		await open(page, url);
 		await name().fill(original);
-		await publish.click();
-		await expect(page.getByText('Document published').first()).toBeVisible();
+		await saveAndPublish();
 	}
 });
 

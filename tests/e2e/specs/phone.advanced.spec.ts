@@ -10,8 +10,12 @@ test('Log Viewer search is the phone list, and level chips filter it', async ({ 
 	await view.locator('.chip[data-level=Information]').click();
 	await expect(view.locator('.chip[data-level=Information]')).toHaveAttribute('aria-pressed', 'true');
 	await expect(view.locator('.log').first()).toBeVisible();
-	const levels = await view.locator('.log').evaluateAll((els) => els.map((el) => el.getAttribute('data-level')));
-	expect(new Set(levels)).toEqual(new Set(['Information']));
+	// The list reloads after the filter changes, so wait for it to settle.
+	await expect
+		.poll(async () =>
+			new Set(await view.locator('.log').evaluateAll((els) => els.map((el) => el.getAttribute('data-level')))),
+		)
+		.toEqual(new Set(['Information']));
 
 	await view.locator('.log .summary').first().click();
 	await expect(view.locator('.log .details').first()).toBeVisible();
