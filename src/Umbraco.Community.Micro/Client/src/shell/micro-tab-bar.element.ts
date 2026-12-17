@@ -1,0 +1,268 @@
+import { css, customElement, html, nothing, repeat, state } from '@umbraco-cms/backoffice/external/lit';
+import { UmbLitElement } from '@umbraco-cms/backoffice/lit-element';
+import { UmbExtensionsManifestInitializer } from '@umbraco-cms/backoffice/extension-api';
+import { umbExtensionsRegistry } from '@umbraco-cms/backoffice/extension-registry';
+import type { ManifestSection } from '@umbraco-cms/backoffice/section';
+import { onRouteChange } from '../narrow.js';
+
+/** Sections have no icon in their manifest, so the tab bar picks one by alias. */
+const SECTION_ICONS: Record<string, string> = {
+	'Umb.Section.Content': 'icon-document',
+	'Umb.Section.Media': 'icon-picture',
+	'Umb.Section.Library': 'icon-books',
+	'Umb.Section.Settings': 'icon-settings',
+	'Umb.Section.Members': 'icon-user',
+	'Umb.Section.Users': 'icon-users',
+	'Umb.Section.Packages': 'icon-box',
+	'Umb.Section.Translation': 'icon-globe',
+	'Umb.Section.Help': 'icon-help-alt',
+};
+
+/** How many sections get their own tab; the rest go in the More sheet. */
+const VISIBLE_SECTIONS = 3;
+
+/**
+ * Bottom navigation for narrow screens. It replaces the top header: the first sections get tabs, and
+ * "More" opens a sheet with every section and the header apps (search, help, current user).
+ */
+@customElement('umb-micro-tab-bar')
+export class UmbMicroTabBarElement extends UmbLitElement {
+	@state() private _sections: Array<ManifestSection> = [];
+	@state() private _activePathname = '';
+	@state() private _moreOpen = false;
+
+	/** The last URL visited in each section, so switching back returns there (as the core header does). */
+	#lastPathBySection = new Map<string, string>();
+	#offRoute?: () => void;
+
+	constructor() {
+		super();
+		new UmbExtensionsManifestInitializer(this, umbExtensionsRegistry, 'section', null, (sections) => {
+			this._sections = sections.map((s) => s.manifest as ManifestSection).filter(Boolean);
+		});
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this.#offRoute = onRouteChange(() => this.#readActive());
+		this.#readActive();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this.#offRoute?.();
+	}
+
+	#readActive() {
+		const match = window.location.pathname.match(/\/section\/([^/]+)/);
+		this._activePathname = match?.[1] ?? '';
+		if (this._activePathname) this.#lastPathBySection.set(this._activePathname, window.location.pathname);
+	}
+
+	#open(section: ManifestSection) {
+		this._moreOpen = false;
+		const pathname = section.meta.pathname;
+		const stored = this.#lastPathBySection.get(pathname);
+		const target =
+			pathname === this._activePathname || section.meta.preventUrlRetention || !stored
+				? `section/${pathname}`
+				: stored;
+		history.pushState(null, '', target);
+	}
+
+	#renderTab(section: ManifestSection) {
+		const active = section.meta.pathname === this._activePathname;
+		return html`<button
+			type="button"
+			class="tab"
+			?data-active=${active}
+			aria-current=${active ? 'page' : 'false'}
+			@click=${() => this.#open(section)}>
+			<uui-icon name=${SECTION_ICONS[section.alias] ?? 'icon-folder'}></uui-icon>
+			<span>${this.localize.string(section.meta.label || section.name)}</span>
+		</button>`;
+	}
+
+	override render() {
+		const visible = this._sections.slice(0, VISIBLE_SECTIONS);
+		const moreActive = !visible.some((s) => s.meta.pathname === this._activePathname);
+		return html`
+			<nav>
+				${repeat(
+					visible,
+					(s) => s.alias,
+					(s) => this.#renderTab(s),
+				)}
+				<button
+					type="button"
+					class="tab"
+					?data-active=${moreActive || this._moreOpen}
+					@click=${() => (this._moreOpen = !this._moreOpen)}>
+					<span class="mu" aria-hidden="true">µ</span>
+					<span>More</span>
+				</button>
+			</nav>
+			${this._moreOpen ? this.#renderMore() : nothing}
+		`;
+	}
+
+	#renderMore() {
+		return html`
+			<div id="backdrop" @click=${() => (this._moreOpen = false)}></div>
+			<div id="sheet" role="dialog" aria-label="More">
+				<div id="apps">
+					<span class="mu" aria-hidden="true">µ</span>
+					<umb-extension-slot type="headerApp"></umb-extension-slot>
+				</div>
+				<ul>
+					${repeat(
+						this._sections,
+						(s) => s.alias,
+						(s) => html`<li>
+							<button
+								type="button"
+								?data-active=${s.meta.pathname === this._activePathname}
+								@click=${() => this.#open(s)}>
+								<uui-icon name=${SECTION_ICONS[s.alias] ?? 'icon-folder'}></uui-icon>
+								<span>${this.localize.string(s.meta.label || s.name)}</span>
+							</button>
+						</li>`,
+					)}
+				</ul>
+			</div>
+		`;
+	}
+
+	static override styles = css`
+		:host {
+			display: block;
+			flex: 0 0 auto;
+			position: relative;
+			z-index: 100;
+			background: var(--umb-header-background-color, #1b264f);
+			padding-bottom: env(safe-area-inset-bottom, 0px);
+			font-family: inherit;
+		}
+
+		nav {
+			display: flex;
+			height: 56px;
+		}
+
+		.tab {
+			flex: 1 1 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 3px;
+			min-width: 0;
+			border: 0;
+			background: none;
+			color: rgba(255, 255, 255, 0.72);
+			font: inherit;
+			font-size: 11px;
+			font-weight: 700;
+			cursor: pointer;
+			position: relative;
+		}
+		.tab uui-icon {
+			font-size: 18px;
+		}
+		.tab span {
+			max-width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.tab[data-active] {
+			color: #fff;
+		}
+		.tab[data-active]::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 25%;
+			right: 25%;
+			height: 3px;
+			border-radius: 0 0 3px 3px;
+			background: var(--uui-color-current, #f5c1bc);
+		}
+
+		.mu {
+			font-size: 19px;
+			line-height: 18px;
+			font-weight: 700;
+			font-family: Georgia, 'Times New Roman', serif;
+		}
+
+		#backdrop {
+			position: fixed;
+			inset: 0;
+			bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+			background: rgba(0, 0, 0, 0.4);
+		}
+
+		#sheet {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 100%;
+			max-height: 70vh;
+			overflow: auto;
+			background: var(--uui-color-surface);
+			border-radius: 12px 12px 0 0;
+			box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+		}
+
+		#apps {
+			display: flex;
+			align-items: center;
+			gap: var(--uui-size-space-3);
+			padding: var(--uui-size-space-3) var(--uui-size-space-5);
+			background: var(--umb-header-background-color, #1b264f);
+			color: #fff;
+			border-radius: 12px 12px 0 0;
+		}
+		#apps umb-extension-slot {
+			display: flex;
+			align-items: center;
+			gap: var(--uui-size-space-2);
+			margin-left: auto;
+		}
+
+		ul {
+			list-style: none;
+			margin: 0;
+			padding: var(--uui-size-space-2) 0;
+		}
+		li button {
+			display: flex;
+			align-items: center;
+			gap: var(--uui-size-space-4);
+			width: 100%;
+			padding: var(--uui-size-space-4) var(--uui-size-space-5);
+			border: 0;
+			background: none;
+			color: var(--uui-color-text);
+			font: inherit;
+			font-size: 15px;
+			text-align: start;
+			cursor: pointer;
+		}
+		li button[data-active] {
+			color: var(--uui-color-interactive-emphasis);
+			font-weight: 700;
+			background: var(--uui-color-surface-alt);
+		}
+		li uui-icon {
+			font-size: 18px;
+		}
+	`;
+}
+
+declare global {
+	interface HTMLElementTagNameMap {
+		'umb-micro-tab-bar': UmbMicroTabBarElement;
+	}
+}

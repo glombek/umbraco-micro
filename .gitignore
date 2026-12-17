@@ -1,0 +1,7 @@
+bin/
+obj/
+node_modules/
+.vs/
+*.user
+# Built by the client build (npm run build / dotnet build)
+src/Umbraco.Community.Micro/wwwroot/App_Plugins/

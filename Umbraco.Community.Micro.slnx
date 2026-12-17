@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Umbraco.Community.Micro/Umbraco.Community.Micro.csproj" />
+    <Project Path="src/Umbraco.Community.Micro.TestSite/Umbraco.Community.Micro.TestSite.csproj" />
+  </Folder>
+</Solution>

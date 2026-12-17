@@ -1,0 +1,15 @@
+{
+  "$schema": "../node_modules/@umbraco-cms/backoffice/umbraco-package-schema.json",
+  "id": "Umbraco.Community.Micro",
+  "name": "Umbraco Micro",
+  "version": "0.1.0",
+  "allowTelemetry": true,
+  "extensions": [
+    {
+      "name": "Umbraco Micro Bundle",
+      "alias": "Umbraco.Community.Micro.Bundle",
+      "type": "bundle",
+      "js": "/App_Plugins/Umbraco.Community.Micro/micro.js"
+    }
+  ]
+}

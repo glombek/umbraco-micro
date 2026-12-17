@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Serve wwwroot/App_Plugins/... at /App_Plugins/..., like any Umbraco package. -->
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Umbraco.Community.Micro</PackageId>
+    <Product>Umbraco.Community.Micro</Product>
+    <Title>Umbraco Micro</Title>
+    <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals from the left.</Description>
+    <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
+    <Version>0.1.0-alpha</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Client-only package: the reference pins the supported Umbraco range. -->
+    <PackageReference Include="Umbraco.Cms.Core" Version="[19.0.0, 20.0.0)" />
+  </ItemGroup>
+
+  <!--
+    Build the backoffice client (Client/) into wwwroot/App_Plugins/Umbraco.Community.Micro when its sources change.
+    Pass -p:SkipMicroClientBuild=true when the client has already been built.
+  -->
+  <PropertyGroup>
+    <MicroClientDir>$(MSBuildProjectDirectory)/Client</MicroClientDir>
+    <MicroClientOutput>$(MSBuildProjectDirectory)/wwwroot/App_Plugins/Umbraco.Community.Micro/micro.js</MicroClientOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MicroClientSource Include="Client/src/**/*;Client/public/**/*;Client/package.json;Client/package-lock.json;Client/tsconfig.json;Client/vite.config.ts" />
+    <Content Remove="Client/**" />
+    <None Remove="Client/**" />
+  </ItemGroup>
+
+  <Target Name="BuildMicroClient" BeforeTargets="BeforeBuild;ResolveStaticWebAssetsInputs" Condition="'$(SkipMicroClientBuild)' != 'true'" Inputs="@(MicroClientSource)" Outputs="$(MicroClientOutput)">
+    <PropertyGroup>
+      <MicroClientLockfile>$(MicroClientDir)/package-lock.json</MicroClientLockfile>
+      <MicroClientInstalledLockfile>$(MicroClientDir)/node_modules/.package-lock.json</MicroClientInstalledLockfile>
+      <MicroClientNeedsInstall>false</MicroClientNeedsInstall>
+      <MicroClientNeedsInstall Condition="!Exists('$(MicroClientInstalledLockfile)')">true</MicroClientNeedsInstall>
+      <MicroClientNeedsInstall Condition="'$(MicroClientNeedsInstall)' == 'false' And $([System.IO.File]::GetLastWriteTimeUtc('$(MicroClientLockfile)').Ticks) &gt; $([System.IO.File]::GetLastWriteTimeUtc('$(MicroClientInstalledLockfile)').Ticks)">true</MicroClientNeedsInstall>
+    </PropertyGroup>
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(MicroClientDir)" Condition="'$(MicroClientNeedsInstall)' == 'true'" />
+    <Exec Command="npm run build" WorkingDirectory="$(MicroClientDir)" />
+    <!-- Vite empties the folder, so swap in the new build's files. -->
+    <ItemGroup>
+      <Content Remove="wwwroot/App_Plugins/Umbraco.Community.Micro/**" />
+      <Content Include="wwwroot/App_Plugins/Umbraco.Community.Micro/**" />
+    </ItemGroup>
+  </Target>
+</Project>
