@@ -133,6 +133,47 @@ export function patchCoreStyles() {
 	for (const tag of ['uui-card-media', 'uui-card-content-node', 'uui-card-block-type', 'uui-card-user']) {
 		patchElementStyles(tag, showCardActions);
 	}
+	// The same for picked items in pickers (documents, elements, members, users...): their remove and
+	// edit actions.
+	const showRefActions = css`
+		@media (hover: none) {
+			#actions-container {
+				opacity: 1 !important;
+			}
+		}
+	`;
+	// A property's … menu (copy, paste, clear...), and a property's actions in the document type designer.
+	patchElementStyles(
+		'umb-property',
+		css`
+			@media (hover: none) {
+				#action-menu {
+					opacity: 1;
+				}
+			}
+		`,
+	);
+	patchElementStyles(
+		'umb-content-type-design-editor-property',
+		css`
+			@media (hover: none) {
+				#editor uui-action-bar {
+					opacity: 1;
+				}
+			}
+		`,
+	);
+	for (const tag of [
+		'uui-ref-node',
+		'uui-ref-node-data-type',
+		'uui-ref-node-document-type',
+		'uui-ref-node-form',
+		'uui-ref-node-member',
+		'uui-ref-node-package',
+		'uui-ref-node-user',
+	]) {
+		patchElementStyles(tag, showRefActions);
+	}
 	const blockEntries: Array<[string, string]> = [
 		['umb-block-list-entry', '--umb-block-list-entry-actions-opacity'],
 		['umb-block-grid-entry', '--umb-block-grid-entry-actions-opacity'],
