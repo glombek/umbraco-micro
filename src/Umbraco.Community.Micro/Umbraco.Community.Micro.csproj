@@ -14,7 +14,15 @@
     <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals from the left.</Description>
     <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
     <Version>0.1.0-alpha</Version>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/glombot/umbraco-micro</RepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Client-only package: the reference pins the supported Umbraco range. -->

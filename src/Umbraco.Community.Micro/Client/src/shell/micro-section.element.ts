@@ -7,16 +7,18 @@ import { onNarrowChange, onRouteChange } from '../narrow.js';
  *
  * Wide: exactly core's split panel (super.render()).
  * Narrow: the section's sidebar apps (menus, trees) fill the screen as a navigator. Opening anything
- * (a tree item, a dashboard) swaps to the editor, full width, with a back bar to return to the navigator.
- * While the navigator shows, a rail on the right edge returns to the last open editor.
+ * (a tree item, a dashboard) swaps to the editor, full width, with a back bar. Back shows the
+ * navigator again without leaving the page, so the editor keeps its state and a rail on the right
+ * edge returns to it. Some sections redirect their root to a view (Media goes to its collection), so
+ * back can't simply navigate to the root.
  */
 @customElement('umb-micro-section')
 export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 	@state() private _narrow = false;
 	/** The path inside the section, e.g. "workspace/document/edit/<id>"; "" at the section root. */
 	@state() private _subPath = '';
-	/** The last path inside the section, to return to from the rail. */
-	@state() private _lastSubPath = '';
+	/** Show the navigator although the URL points at something inside the section. */
+	@state() private _showNavigator = false;
 	/** Show the section's dashboards although the URL is at the section root. */
 	@state() private _showDashboards = false;
 
@@ -47,10 +49,11 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 		const at = path.indexOf(marker);
 		if (at === -1) return;
 		const rest = path.slice(at + marker.length).replace(/^\/+|\/+$/g, '');
-		this._subPath = rest;
-		if (rest) {
-			this._lastSubPath = rest;
+		if (rest !== this._subPath) {
+			// Anything that moves the URL (a tree item, the browser's back button) shows what it opened.
+			this._showNavigator = false;
 		}
+		this._subPath = rest;
 	}
 
 	#go(subPath: string) {
@@ -60,11 +63,27 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 
 	#onBack() {
 		this._showDashboards = false;
-		if (this._subPath) this.#go('');
+		this._showNavigator = true;
 	}
 
 	#onResume() {
-		if (this._lastSubPath) this.#go(this._lastSubPath);
+		this._showNavigator = false;
+	}
+
+	#onDashboards() {
+		this._showDashboards = true;
+		this._showNavigator = false;
+		if (this._subPath) this.#go('');
+	}
+
+	/** Tapping the item that is already open doesn't move the URL; show its editor anyway. */
+	#onNavigatorClick(e: Event) {
+		const item = e.composedPath().find((el) => el instanceof HTMLElement && el.hasAttribute('href'));
+		if (!item) return;
+		const before = window.location.pathname;
+		setTimeout(() => {
+			if (window.location.pathname === before) this._showNavigator = false;
+		}, 300);
 	}
 
 	override render() {
@@ -73,15 +92,16 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 		const apps: Array<any> = (this as any)._sidebarApps ?? [];
 		const routes = (this as any)._routes;
 		const hasNavigator = apps.length > 0;
-		const showEditor = !hasNavigator || this._showDashboards || this._subPath !== '';
+		const hasEditor = this._showDashboards || this._subPath !== '';
+		const showEditor = !hasNavigator || (hasEditor && !this._showNavigator);
 		const label = this.localize.string((this as any).manifest?.meta?.label ?? '');
 
 		return html`
-			<div id="micro" class=${showEditor ? 'editor' : 'navigator'} ?data-rail=${!!this._lastSubPath}>
+			<div id="micro" class=${showEditor ? 'editor' : 'navigator'} ?data-rail=${hasEditor}>
 				${hasNavigator
 					? html`
-							<div id="navigator">
-								<button id="dashboards" type="button" @click=${() => (this._showDashboards = true)}>
+							<div id="navigator" @click=${this.#onNavigatorClick}>
+								<button id="dashboards" type="button" @click=${this.#onDashboards}>
 									<uui-icon name="icon-dashboard"></uui-icon>
 									<span>Dashboards</span>
 									<uui-icon name="icon-navigation-right"></uui-icon>
@@ -93,7 +113,7 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 										(app) => app.component,
 									)}
 								</umb-section-sidebar>
-								${this._lastSubPath
+								${hasEditor
 									? html`<button id="rail" type="button" title="Back to the open editor" @click=${this.#onResume}>
 											<uui-icon name="icon-navigation-left"></uui-icon>
 										</button>`
