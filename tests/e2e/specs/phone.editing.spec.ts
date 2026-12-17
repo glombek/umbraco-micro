@@ -53,3 +53,20 @@ test('publishing dialogs fit the screen', async ({ page }) => {
 	expect(box!.x + box!.width).toBeLessThanOrEqual(390);
 	await page.getByRole('button', { name: 'Close' }).last().click();
 });
+
+test('rollback lists versions above the selected version, inside the screen', async ({ page }) => {
+	await open(page, `section/content/workspace/document/edit/${HOME}/invariant`);
+	await page.locator('umb-workspace-entity-action-menu').first().click();
+	await page.locator('umb-entity-action-list').getByText('Rollback').click();
+	const modal = page.locator('umb-content-rollback-modal');
+	const versions = modal.locator('#box-left');
+	const selected = modal.locator('#box-right');
+	await expect(selected.locator('uui-table-row').first()).toBeVisible();
+	await expect.poll(() => modalEdges(page)).toEqual([12]);
+
+	const top = (await versions.boundingBox())!;
+	const below = (await selected.boundingBox())!;
+	expect(below.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
+	expect(below.x + below.width).toBeLessThanOrEqual(390);
+	await modal.getByRole('button', { name: 'Cancel' }).click();
+});
