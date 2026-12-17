@@ -1,5 +1,5 @@
 import { css, html, unsafeCSS } from '@umbraco-cms/backoffice/external/lit';
-import { MICRO_NARROW_QUERY } from '../narrow.js';
+import { MICRO_NARROW_QUERY, microNarrow } from '../narrow.js';
 import { patchElementStyles } from '../styles/patch-element-styles.js';
 
 const narrow = unsafeCSS(MICRO_NARROW_QUERY);
@@ -31,6 +31,41 @@ export function installTableCards() {
 				'auto'};"
 				?clip-text=${column.clipText}>
 				${this._renderCellContent(column, item)}
+			</uui-table-cell>`;
+		};
+
+		// Sortable tables (Sort children) sort by dragging, which may not work with a finger. On a phone,
+		// the grip becomes up and down buttons. A move sets the table's items, as a drag does (which also
+		// keeps its sorter in step), and fires the same `sorted` event, so the dialog saves the new order.
+		const renderRowCheckboxCell = proto._renderRowCheckboxCell;
+		if (typeof renderRowCheckboxCell !== 'function') return;
+		proto._renderRowCheckboxCell = function (this: any, item: any) {
+			if (this.sortable !== true || !microNarrow.matches) return renderRowCheckboxCell.call(this, item);
+			const items: Array<any> = this.items ?? [];
+			const index = items.findIndex((other) => other.id === item.id);
+			// Table items have no name of their own; the first column with text is the name.
+			const name = item.name ?? item.data?.find((data: any) => typeof data.value === 'string')?.value ?? '';
+			const move = (by: number) => {
+				const to = index + by;
+				if (index < 0 || to < 0 || to >= items.length) return;
+				const reordered = [...items];
+				reordered.splice(to, 0, ...reordered.splice(index, 1));
+				this.items = reordered;
+				const sorted = new Event('sorted', { bubbles: true, composed: true });
+				(sorted as any).getItemId = () => item.id;
+				this.dispatchEvent(sorted);
+			};
+			return html`<uui-table-cell class="micro-move">
+				<uui-button compact label="Move ${name} up" ?disabled=${index <= 0} @click=${() => move(-1)}>
+					<uui-icon name="icon-arrow-up"></uui-icon>
+				</uui-button>
+				<uui-button
+					compact
+					label="Move ${name} down"
+					?disabled=${index < 0 || index >= items.length - 1}
+					@click=${() => move(1)}>
+					<uui-icon name="icon-arrow-down"></uui-icon>
+				</uui-button>
 			</uui-table-cell>`;
 		};
 	});
@@ -72,6 +107,27 @@ export function installTableCards() {
 					align-self: start;
 					padding: 2px 0 0 var(--uui-size-space-3) !important;
 					text-align: center !important;
+				}
+				/* Up and down buttons, side by side, in place of a sortable table's grip. */
+				:host([sortable]) uui-table-row {
+					grid-template-columns: 84px minmax(0, 1fr);
+				}
+				/* Rows to sort show their other columns as one small line each, without labels. */
+				:host([sortable]) uui-table-cell[data-label]::before {
+					display: none;
+				}
+				:host([sortable]) uui-table-cell[data-label] ~ uui-table-cell[data-label] {
+					font-size: var(--uui-type-small-size, 12px);
+					color: var(--uui-color-text-alt);
+				}
+				uui-table-cell.micro-move {
+					display: flex;
+					align-items: center;
+					padding: 0 0 0 var(--uui-size-space-2) !important;
+				}
+				uui-table-cell.micro-move uui-button {
+					--uui-button-height: 40px;
+					width: 38px;
 				}
 				/* A column with no value for this row: no label over nothing. */
 				uui-table-cell[data-label][data-empty] {
