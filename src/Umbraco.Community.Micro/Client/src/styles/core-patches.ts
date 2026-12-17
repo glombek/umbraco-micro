@@ -61,6 +61,116 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Publishing and reference dialogs set a desktop min-width (460-600px) on themselves.
+	const fitDialog = css`
+		@media ${narrow} {
+			:host {
+				min-width: 0 !important;
+				max-width: 100%;
+			}
+		}
+	`;
+	for (const tag of [
+		'umb-content-publish-modal',
+		'umb-content-unpublish-modal',
+		'umb-document-schedule-modal',
+		'umb-document-publish-with-descendants-modal',
+		'umb-element-publish-modal',
+		'umb-element-unpublish-modal',
+		'umb-element-schedule-modal',
+		'umb-entity-references-modal',
+	]) {
+		patchElementStyles(tag, fitDialog);
+	}
+
+	// Schedule dialogs: publish and unpublish dates one above the other.
+	const stackDates = css`
+		@media ${narrow} {
+			.publish-date {
+				flex-direction: column;
+				gap: 0;
+			}
+			.publish-date > uui-form-layout-item:first-child {
+				border-right: 0;
+				border-bottom: 1px dashed var(--uui-color-border);
+			}
+		}
+	`;
+	patchElementStyles('umb-document-schedule-modal', stackDates);
+	patchElementStyles('umb-element-schedule-modal', stackDates);
+
+	// Dialogs (confirm, publish, schedule...): less padding, and the buttons wrap.
+	patchElementStyles(
+		'uui-dialog-layout',
+		css`
+			@media ${narrow} {
+				:host {
+					padding: var(--uui-size-6) var(--uui-size-5);
+				}
+				#actions {
+					flex-wrap: wrap;
+					margin-top: var(--uui-size-6);
+				}
+			}
+		`,
+	);
+
+	// Touch screens can't hover, so actions that appear on hover (remove, copy, settings) are always shown.
+	const showCardActions = css`
+		@media (hover: none) {
+			slot[name='actions'] {
+				opacity: 1 !important;
+			}
+		}
+	`;
+	for (const tag of ['uui-card-media', 'uui-card-content-node', 'uui-card-block-type', 'uui-card-user']) {
+		patchElementStyles(tag, showCardActions);
+	}
+	const blockEntries: Array<[string, string]> = [
+		['umb-block-list-entry', '--umb-block-list-entry-actions-opacity'],
+		['umb-block-grid-entry', '--umb-block-grid-entry-actions-opacity'],
+		['umb-block-single-entry', '--umb-block-single-entry-actions-opacity'],
+		['umb-rte-block', '--umb-block-entry-actions-opacity'],
+	];
+	for (const [tag, variable] of blockEntries) {
+		patchElementStyles(
+			tag,
+			css`
+				@media (hover: none) {
+					:host {
+						${unsafeCSS(variable)}: 1 !important;
+					}
+				}
+			`,
+		);
+	}
+
+	// Block list rows: the always-shown actions sit beside the label instead of over it.
+	patchElementStyles(
+		'umb-block-list-entry',
+		css`
+			@media (hover: none) {
+				.umb-block-list__block {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) auto;
+					align-items: center;
+					gap: var(--uui-size-space-1);
+				}
+				.umb-block-list__block > umb-extension-slot {
+					grid-column: 1;
+					grid-row: 1;
+					min-width: 0;
+					overflow: hidden;
+				}
+				#actions {
+					grid-column: 2;
+					grid-row: 1;
+					position: static;
+				}
+			}
+		`,
+	);
+
 	// Headers: less side padding, and the headline/name can shrink.
 	patchElementStyles(
 		'umb-body-layout',

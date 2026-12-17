@@ -35,3 +35,15 @@ test('stacks sidebar modals with a strip of each layer showing on the left', asy
 	// The top layer's footer actions are all on screen.
 	await expect(page.locator('uui-modal-sidebar').last().getByRole('button', { name: 'Save and publish' })).toBeInViewport();
 });
+
+test('publishing dialogs fit the screen', async ({ page }) => {
+	await open(page, `section/content/workspace/document/edit/${FEATURES}/invariant`);
+	await page.locator('umb-workspace-action-menu #popover-trigger, umb-workspace-action-menu uui-button').last().click();
+	await page.getByText('Schedule publish').last().click();
+	const dialog = page.locator('umb-document-schedule-modal');
+	await expect(dialog).toBeVisible();
+	const box = await dialog.boundingBox();
+	expect(box!.x).toBeGreaterThanOrEqual(0);
+	expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+	await page.getByRole('button', { name: 'Close' }).last().click();
+});
