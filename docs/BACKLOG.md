@@ -1,6 +1,16 @@
 # Backlog
 
-Open work, roughly in priority order. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
+Open work, roughly in priority order. **Phase 1** is making Content (with Media), the Log Viewer and Search feel native on a phone. **Phase 2**, Settings and the other sections, waits until phase 1 is done. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
+
+## 0. Phase 1 polish: Content, Media, Log Viewer, Search
+
+- **Done:** block list … inside the card; editor headers (full-width 44px name, 44px …, views as a segmented control); 44px text boxes; the tab bar's spacing and current-tab pill.
+- **Seen, not yet done:**
+  - a document's Info view: History's Publish tags run off the right edge, and its rows are tall;
+  - a document's property group tabs (Content, Hero, SEO...) are still core's underlined tabs under the segmented control;
+  - the Media section's root has a back bar to the navigator, and folder cards show … and + on every card;
+  - the Log Viewer overview's chart is large, and its date fields use the browser's date input;
+  - the footer's Save and preview is a plain text button beside two filled ones.
 
 ## 1. A publish that adds a redirect can hang on SQLite (core, 17 and 19)
 
