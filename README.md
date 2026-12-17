@@ -52,7 +52,7 @@ The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and ne
 | Home screen app | The entry point adds a manifest link, an Apple touch icon, a theme colour and the Apple web app meta tags to the page's head. The manifest's start URL and scope are `/umbraco/`. | `web-app/install-web-app.ts`, `Client/public/manifest.json` |
 | Log Viewer search, Search indexes | A `Umbraco.Community.Micro.Condition.Screen` condition (narrow or wide) re-evaluates on resize. Core's `Umb.WorkspaceView.LogViewer.Search` and `Umb.CollectionView.SearchIndex.Table` get a wide-only condition, and Micro registers its own view under the same workspace or collection, with the same path, as narrow-only. Core's block Edit action (`Umb.BlockAction.EditContent`) gets the wide-only condition too. | `bundle.manifests.ts`, `conditions/`, `log-viewer/`, `search/` |
 
-Everything Micro changes is wrapped in the 800px media query, or in the narrow condition, so desktop is core's backoffice.
+Everything Micro changes is wrapped in the narrow media query (under 800px wide or under 500px tall) or the narrow condition, so desktop is core's backoffice. The one exception is showing hover-only actions, which is wrapped in `(hover: none)` instead and so also applies to touch-only tablets at any width.
 
 ## Develop
 
