@@ -4,6 +4,7 @@ import { installModalStack } from './modals/modal-stack.js';
 import { patchCoreStyles } from './styles/core-patches.js';
 import { installWebApp } from './web-app/install-web-app.js';
 import { installTableCards } from './tables/table-cards.js';
+import { installCodeEditorMinimap } from './code-editor/code-editor-minimap.js';
 
 export const onInit: UmbEntryPointOnInit = (host) => {
 	installShell(host);
@@ -11,4 +12,5 @@ export const onInit: UmbEntryPointOnInit = (host) => {
 	patchCoreStyles();
 	installWebApp();
 	installTableCards();
+	installCodeEditorMinimap();
 };

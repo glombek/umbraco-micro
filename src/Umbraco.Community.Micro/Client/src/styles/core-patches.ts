@@ -720,4 +720,47 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// Code editors (templates, partial views, scripts, stylesheets): edge to edge, toolbar wraps.
+	for (const tag of [
+		'umb-template-code-editor-workspace-view',
+		'umb-partial-view-code-editor-workspace-view',
+		'umb-script-code-editor-workspace-view',
+		'umb-stylesheet-code-editor-workspace-view',
+	]) {
+		patchElementStyles(
+			tag,
+			css`
+				@media ${narrow} {
+					uui-box {
+						margin: 0;
+						min-height: 0;
+						border-radius: 0;
+						--uui-border-radius: 0;
+					}
+					umb-code-editor {
+						--editor-height: calc(100dvh - 260px);
+					}
+					#code-editor-menu-container,
+					[slot='header-actions'] {
+						display: flex;
+						flex-wrap: wrap;
+						justify-content: flex-start;
+						gap: var(--uui-size-space-2);
+					}
+				}
+			`,
+		);
+	}
+	// Box headers wrap their actions under the headline rather than squeezing it.
+	patchElementStyles(
+		'uui-box',
+		css`
+			@media ${narrow} {
+				#header {
+					flex-wrap: wrap;
+					row-gap: var(--uui-size-space-3);
+				}
+			}
+		`,
+	);
 }
