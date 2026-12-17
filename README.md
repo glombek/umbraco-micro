@@ -61,6 +61,17 @@ The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and ne
 
 Everything Micro changes is wrapped in the narrow media query (under 800px wide or under 500px tall) or the narrow condition, so desktop is core's backoffice. The one exception is showing hover-only actions, which is wrapped in `(hover: none)` instead and so also applies to touch-only tablets at any width.
 
+## Try it from a phone
+
+The repo has a dev container that runs the Umbraco 19 test site in a GitHub codespace, so you can try Micro with nothing but a phone:
+
+1. On GitHub, open the repo, pick the branch, then **Code → Codespaces → Create codespace**.
+2. Wait for the build, about five minutes the first time. The site then installs Umbraco and the Clean starter kit on its own.
+3. Open the **Ports** tab (or the codespace's URL with port 5050), open port 5050, and add `/umbraco`.
+4. Sign in as `admin@example.com` with the password `MicroTest1234!`.
+
+The port is private: only you, signed in to GitHub, can open it. Stop the codespace when you're done, as it counts against your Codespaces hours.
+
 ## Develop
 
 Requirements: the .NET 11 SDK and Node 22.

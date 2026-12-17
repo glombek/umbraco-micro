@@ -1,0 +1,19 @@
+{
+  // Runs the Umbraco 19 test site in a GitHub codespace, so it can be tried
+  // from a phone's browser. Sign in at /umbraco as admin@example.com with
+  // the password MicroTest1234!
+  "name": "Umbraco Micro",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "11.0" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [5050],
+  "portsAttributes": {
+    "5050": { "label": "Umbraco", "onAutoForward": "notify" }
+  },
+  "containerEnv": { "DOTNET_CLI_TELEMETRY_OPTOUT": "1" }
+}
