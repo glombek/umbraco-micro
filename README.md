@@ -51,6 +51,18 @@ The test site uses SQLite, installs unattended, and imports the [Clean starter k
 
 `dotnet build` builds the client (`src/Umbraco.Community.Micro/Client`) with npm whenever its sources change. While working on the client, run `npm run watch` in that folder; the running site picks up the rebuilt files.
 
+### End-to-end tests
+
+With the test site running on `http://localhost:5050`:
+
+```
+cd tests/e2e
+npm install
+npx playwright test
+```
+
+The suite logs in, then checks the phone layout at 390×844 (navigator, back and rail, More, modal stacking, renaming and publishing a page, Log Viewer and Search) and that desktop at 1280×800 still has core's layout. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
+
 ## Known gaps
 
 This is a few hours' work, so expect rough edges:
@@ -61,7 +73,6 @@ This is a few hours' work, so expect rough edges:
 - **Some modals are still too wide.** The schedule publish, unpublish and element schedule modals set `min-width: 600px`. Wide tables inside editors (such as index search results) scroll sideways.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
-- **No tests yet.** Checks so far have been manual, with Playwright at 390×844 and 1280×800.
 
 ## Licence
 

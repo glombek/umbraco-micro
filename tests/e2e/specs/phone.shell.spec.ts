@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test';
+import { open, section } from './helpers.js';
+
+test('lays the page out at phone width, with the tab bar instead of the header', async ({ page }) => {
+	await open(page, 'section/settings');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+	await expect(page.locator('umb-backoffice-header')).toBeHidden();
+	await expect(page.locator('umb-micro-tab-bar nav')).toBeVisible();
+	await expect(section(page).locator('#navigator')).toBeVisible();
+});
+
+test('opens an item full width, and back returns to the navigator with a rail to the editor', async ({ page }) => {
+	await open(page, 'section/settings');
+	await section(page).getByText('Document Types', { exact: true }).first().click();
+	await expect(page).toHaveURL(/workspace\/document-type-root/);
+	await expect(section(page).locator('#editor')).toBeVisible();
+	await expect(section(page).locator('#navigator')).toBeHidden();
+
+	await section(page).locator('#back').click();
+	await expect(section(page).locator('#navigator')).toBeVisible();
+	await expect(page).toHaveURL(/workspace\/document-type-root/); // the editor stays open behind
+
+	await section(page).locator('#rail').click();
+	await expect(section(page).locator('#editor')).toBeVisible();
+});
+
+test('tapping the item that is already open shows it again', async ({ page }) => {
+	await open(page, 'section/settings');
+	await section(page).getByText('Data Types', { exact: true }).first().click();
+	await expect(page).toHaveURL(/workspace\/data-type-root/);
+	await section(page).locator('#back').click();
+	await section(page).getByText('Data Types', { exact: true }).first().click();
+	await expect(section(page).locator('#editor')).toBeVisible();
+});
+
+test('back reaches the Media tree although the section root redirects to its collection', async ({ page }) => {
+	await open(page, 'section/media');
+	await expect(page).toHaveURL(/section\/media\/collection/);
+	await section(page).locator('#back').click();
+	await expect(section(page).locator('#navigator')).toBeVisible();
+	await expect(section(page).getByText('Sample Images', { exact: true }).first()).toBeVisible();
+});
+
+test('More lists every section and switches to it', async ({ page }) => {
+	await open(page, 'section/content');
+	await page.locator('umb-micro-tab-bar button.tab').last().click();
+	const sheet = page.locator('umb-micro-tab-bar #sheet');
+	await expect(sheet).toBeVisible();
+	await sheet.getByRole('button', { name: 'Settings' }).click();
+	await expect(page).toHaveURL(/section\/settings/);
+	await expect(sheet).toBeHidden();
+});
