@@ -171,6 +171,36 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Info and details views lay out as content plus a 350px column; on a phone, one column.
+	const singleColumn = css`
+		@media ${narrow} {
+			:host,
+			#main {
+				grid-template-columns: minmax(0, 1fr) !important;
+				gap: var(--uui-size-space-4) !important;
+			}
+			:host([style]),
+			:host {
+				padding: var(--uui-size-space-4) !important;
+			}
+			#main {
+				padding: 0 !important;
+			}
+		}
+	`;
+	for (const tag of [
+		'umb-document-workspace-view-info',
+		'umb-document-blueprint-workspace-view-info',
+		'umb-media-workspace-view-info',
+		'umb-element-workspace-view-info',
+		'umb-workspace-view-data-type-info',
+		'umb-relation-type-detail-workspace-view',
+		'umb-user-details-workspace-view',
+		'umb-user-group-details-workspace-view',
+	]) {
+		patchElementStyles(tag, singleColumn);
+	}
+
 	// Collection toolbar (Create, filter, filters, view switcher): one row that scrolls sideways when the
 	// filters don't fit, with the filter field shrinking first.
 	patchElementStyles(

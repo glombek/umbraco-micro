@@ -22,6 +22,7 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
 - **Editors fit.** Workspace view tabs show icons only, and move to a row of their own when there are too many to leave room for the name. Header and content padding are tighter, and footer buttons wrap instead of running off screen.
 - **Dialogs fit.** The publish, unpublish, schedule, publish with descendants and references dialogs drop their 460–600px minimum widths, and the schedule dialog's dates stack. Dialog padding is smaller and the buttons wrap.
 - **No hover needed.** Phones can't hover, so on touch screens the actions that core shows on hover are always visible. That covers the remove button on picked media, actions on content cards, and copy, settings and delete on blocks. Block list rows put the actions beside the label, and leave out Edit, which does the same as tapping the row.
+- **Info views fit.** The Info views of documents, media, elements, blueprints and data types, and the user, user group and relation type editors, are one column instead of content plus a 350px column.
 - **Lists fit.** Content list views show one card per row, and media grids two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
   - Log Viewer › Overview is a single column with the error and level counts first.
