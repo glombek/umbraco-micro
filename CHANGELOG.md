@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Drill-down rows show core's entity signs, as tree rows do: pending changes, scheduled publishing and restricted access. They replace Micro's own lock.
+- Going up a drill-down level marks, and scrolls to, the row you came through.
 - Drill-down levels stop listening for tree changes once they close.
 
 ## 0.2.0-alpha

@@ -26,6 +26,8 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 	@state() private _showDashboards = false;
 	/** The drill-down: the tree items opened from the navigator, outermost first. */
 	@state() private _drill: Array<MicroDrillLevel> = [];
+	/** The level you just went up from, so its row is marked on the level above. */
+	@state() private _cameFrom: string | null = null;
 
 	#cleanups: Array<() => void> = [];
 
@@ -139,6 +141,7 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 	}
 
 	#onUp() {
+		this._cameFrom = this._drill[this._drill.length - 1]?.unique ?? null;
 		this._drill = this._drill.slice(0, -1);
 	}
 
@@ -215,6 +218,7 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 		return html`<umb-micro-drill
 			id="drill"
 			.level=${top}
+			.cameFrom=${this._cameFrom}
 			.backLabel=${parent?.name ?? sectionLabel}
 			.sectionPathname=${this.#sectionPathname}
 			@micro-drill=${this.#onDrill}

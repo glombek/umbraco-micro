@@ -31,6 +31,8 @@ test('drills two levels, opens an item, and back returns to the same level with 
 	await expect(drill(page).locator('li[data-active]')).toContainText('Article List');
 
 	await drill(page).locator('#up').click();
+	await expect(drill(page).locator('h2')).toHaveText('Document Types');
+	await expect(drill(page).locator('li[data-came-from]')).toContainText('Pages');
 	await drill(page).locator('#up').click();
 	await expect(drill(page)).toHaveCount(0);
 	await expect(section(page).locator('umb-section-sidebar')).toBeVisible();

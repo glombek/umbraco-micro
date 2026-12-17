@@ -82,6 +82,8 @@ const RELOAD_EVENTS = [
 export class UmbMicroDrillElement extends UmbLitElement {
 	@property({ attribute: false }) level?: MicroDrillLevel;
 	@property() backLabel = '';
+	/** The item whose children you just went up from; its row is marked and scrolled into view. */
+	@property({ attribute: false }) cameFrom: string | null = null;
 	@property() sectionPathname = '';
 
 	@state() private _items: Array<any> = [];
@@ -121,6 +123,9 @@ export class UmbMicroDrillElement extends UmbLitElement {
 
 	protected override updated(changed: Map<PropertyKey, unknown>): void {
 		super.updated(changed);
+		if (changed.has('_items') && this.cameFrom !== null) {
+			this.renderRoot.querySelector('li[data-came-from]')?.scrollIntoView({ block: 'nearest' });
+		}
 		if (changed.has('level') && this.level !== this.#loadedFor) {
 			this.#loadedFor = this.level;
 			this._items = [];
@@ -232,7 +237,8 @@ export class UmbMicroDrillElement extends UmbLitElement {
 		return html`<li
 			?data-disabled=${disabled}
 			?data-draft=${isDraft(item)}
-			?data-active=${this.#isActive(item.entityType, item.unique)}>
+			?data-active=${this.#isActive(item.entityType, item.unique)}
+			?data-came-from=${this.cameFrom !== null && item.unique === this.cameFrom}>
 			<button type="button" class="open" ?disabled=${disabled} @click=${() => this.#open(item.entityType, item.unique)}>
 				<umb-entity-sign-bundle .entityType=${item.entityType} .entityFlags=${itemFlags(item)}>
 					<umb-icon name=${treeItemIcon(item)}></umb-icon>
@@ -302,6 +308,9 @@ export class UmbMicroDrillElement extends UmbLitElement {
 			list-style: none;
 			margin: 0;
 			padding: 0;
+		}
+		li[data-came-from]:not([data-active]) {
+			box-shadow: inset 4px 0 0 var(--uui-color-interactive, #1b264f);
 		}
 		li[data-active] {
 			background: var(--uui-color-current, #f5c1bc);
