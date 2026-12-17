@@ -7,7 +7,13 @@ import { MICRO_SCREEN_CONDITION_ALIAS, narrowOnly, wideOnly } from './conditions
 adoptDefaultSections(umbExtensionsRegistry);
 
 // Core views that Micro replaces in place on narrow screens. Core keeps them on wide screens.
-const REPLACED_ON_NARROW = ['Umb.WorkspaceView.LogViewer.Search', 'Umb.CollectionView.SearchIndex.Table'];
+// The block Edit action is dropped too: on a phone, tapping the block opens the same editor, and block
+// rows need the room.
+const REPLACED_ON_NARROW = [
+	'Umb.WorkspaceView.LogViewer.Search',
+	'Umb.CollectionView.SearchIndex.Table',
+	'Umb.BlockAction.EditContent',
+];
 for (const alias of REPLACED_ON_NARROW) {
 	umbExtensionsRegistry.appendCondition(alias, wideOnly as any);
 }

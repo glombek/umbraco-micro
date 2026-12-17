@@ -4,16 +4,25 @@
 
 Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edges. See [Known gaps](#known-gaps).
 
-| Navigator | More | Editor | Stacked modals | Log search | Search indexes |
-|---|---|---|---|---|---|
-| ![Settings navigator](docs/screenshots/1-navigator.png) | ![More sheet](docs/screenshots/2-more.png) | ![Content editor](docs/screenshots/3-editor.png) | ![Stacked modals](docs/screenshots/4-modals.png) | ![Log Viewer search](docs/screenshots/5-logs.png) | ![Search indexes](docs/screenshots/6-indexes.png) |
+| Navigator | Drill-down | More | Editor |
+|---|---|---|---|
+| ![Settings navigator](docs/screenshots/1-navigator.png) | ![Document Types › Pages](docs/screenshots/7-drill.png) | ![More sheet](docs/screenshots/2-more.png) | ![Content editor](docs/screenshots/3-editor.png) |
+
+| Stacked modals | Log search | Search indexes | Media |
+|---|---|---|---|
+| ![Stacked modals](docs/screenshots/4-modals.png) | ![Log Viewer search](docs/screenshots/5-logs.png) | ![Search indexes](docs/screenshots/6-indexes.png) | ![Media grid](docs/screenshots/8-media.png) |
 
 ## What it does on a phone
 
 - **Bottom tab bar instead of the header.** The first three sections get tabs. **µ More** opens a sheet with every section you can access, plus the header apps (search, help, your user menu). As in the header, switching back to a section returns you to where you were in it.
 - **Navigator, then editor.** A section opens on its menus and trees, full width. Opening an item shows Umbraco's own editor, also full width, with a back bar. Back returns to the navigator without closing the editor, and a rail on the right edge takes you back to it. The **Dashboards** row opens the section's dashboards.
+- **Trees drill down.** Tree rows are 48px tall, with the expand chevron as its own 48px target on the right. Tapping the chevron opens the item's children as a screen of their own, with an up button, instead of nesting them a level deeper in a narrow tree. Each row keeps its actions (… and +), and the item you have open is highlighted. The level you were on is kept while you edit, so back returns to it. Lists reload after create, delete, move or sort, and load 50 at a time.
+- **Add to Home Screen.** The backoffice has a web app manifest, µ icons and a theme colour, so it can be added to a phone's home screen and opens without the browser's address bar.
 - **Modals stack from the right, as on desktop.** Sidebar modals (block editors, pickers, editors opened from other editors) keep the desktop pattern of each new one coming in from the right. On a phone, each layer underneath stays visible as a 10px strip on the left, so you can still tell how deep you are.
-- **Editors fit.** Workspace view tabs show icons only, header and content padding are tighter, and footer buttons wrap instead of running off screen.
+- **Editors fit.** Workspace view tabs show icons only, and move to a row of their own when there are too many to leave room for the name. Header and content padding are tighter, and footer buttons wrap instead of running off screen.
+- **Dialogs fit.** The publish, unpublish, schedule, publish with descendants and references dialogs drop their 460–600px minimum widths, and the schedule dialog's dates stack. Dialog padding is smaller and the buttons wrap.
+- **No hover needed.** Phones can't hover, so on touch screens the actions that core shows on hover are always visible. That covers the remove button on picked media, actions on content cards, and copy, settings and delete on blocks. Block list rows put the actions beside the label, and leave out Edit, which does the same as tapping the row.
+- **Lists fit.** Content list views show one card per row, and media grids two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
   - Log Viewer › Overview is a single column with the error and level counts first.
   - Log Viewer › Search is a phone list instead of the table. It has a search box, level chips, newest or oldest first, and paging, and you can tap an entry to see its exception and properties. It uses core's log viewer context, so the filters are the same ones the desktop table uses.
@@ -34,8 +43,10 @@ The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and ne
 | Section layout | Core sections don't name an element, so the backoffice falls back to `<umb-section-default>`. When the bundle loads, Micro re-registers each of those sections with `umb-micro-section`, a subclass of `UmbDefaultSectionElement`. Above 800px it renders `super.render()`; below 800px it renders the navigator and the editor. Sections that bring their own element are left alone. | `shell/adopt-sections.ts`, `shell/micro-section.element.ts` |
 | Header | A stylesheet adopted into `<umb-backoffice>`'s shadow root hides `umb-backoffice-header` on narrow screens, and `umb-micro-tab-bar` is slotted into the backoffice in its place. Core also gives `umb-app` `min-width: 920px`, which made phones lay the page out at 920px and zoom out; Micro lifts it below 800px. | `shell/install-shell.ts`, `shell/micro-tab-bar.element.ts` |
 | Modals | Micro watches the modal manager. On narrow screens it sets `uui-modal-container`'s `sidebarGap` to 10px, and widens every sidebar's left gap by 10px for each layer underneath it. | `modals/modal-stack.ts` |
-| Editor fixes | Narrow-only styles are appended to core elements' Lit `elementStyles`: workspace editor, body layout, footer layout, workspace footer, the split-view workspaces, Log Viewer overview and search index details. | `styles/core-patches.ts` |
-| Log Viewer search, Search indexes | A `Umbraco.Community.Micro.Condition.Screen` condition (narrow or wide) re-evaluates on resize. Core's `Umb.WorkspaceView.LogViewer.Search` and `Umb.CollectionView.SearchIndex.Table` get a wide-only condition, and Micro registers its own view under the same workspace or collection, with the same path, as narrow-only. | `bundle.manifests.ts`, `conditions/`, `log-viewer/`, `search/` |
+| Drill-down | In the navigator, a click listener in the capture phase catches taps on a tree item's `#caret-button` before the tree item sees them. It reads the item from the tree item element and the tree's repository from `UMB_TREE_CONTEXT`, then shows `umb-micro-drill`. That element lists the children with the repository's `requestTreeItemsOf`, links rows with the workspace path patterns, and renders actions with `umb-entity-actions-table-column-view`. | `shell/micro-drill.element.ts`, `shell/micro-section.element.ts` |
+| Editor fixes | Narrow-only styles are appended to core elements' Lit `elementStyles`: workspace editor, body layout, footer layout, workspace footer, the split-view workspaces, menu items, dialogs, collection toolbars and card grids, Log Viewer overview and search index details. Styles for touch screens use `(hover: none)` instead of the width. | `styles/core-patches.ts` |
+| Home screen app | The entry point adds a manifest link, an Apple touch icon, a theme colour and the Apple web app meta tags to the page's head. The manifest's start URL and scope are `/umbraco/`. | `web-app/install-web-app.ts`, `Client/public/manifest.json` |
+| Log Viewer search, Search indexes | A `Umbraco.Community.Micro.Condition.Screen` condition (narrow or wide) re-evaluates on resize. Core's `Umb.WorkspaceView.LogViewer.Search` and `Umb.CollectionView.SearchIndex.Table` get a wide-only condition, and Micro registers its own view under the same workspace or collection, with the same path, as narrow-only. Core's block Edit action (`Umb.BlockAction.EditContent`) gets the wide-only condition too. | `bundle.manifests.ts`, `conditions/`, `log-viewer/`, `search/` |
 
 Everything Micro changes is wrapped in the 800px media query, or in the narrow condition, so desktop is core's backoffice.
 
@@ -61,16 +72,19 @@ npm install
 npx playwright test
 ```
 
-The suite logs in, then checks the phone layout at 390×844 (navigator, back and rail, More, modal stacking, renaming and publishing a page, Log Viewer and Search) and that desktop at 1280×800 still has core's layout. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
+The suite logs in, then checks the phone layout at 390×844 and that desktop at 1280×800 still has core's layout. On the phone it covers the navigator, back and the rail, the drill-down, More, installability, modal stacking, dialogs fitting, renaming and publishing a page, Log Viewer and Search. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
 
 ## Known gaps
 
 This is a few hours' work, so expect rough edges:
 
-- **Trees are still trees.** The navigator shows core's sidebar at full width. It isn't a drill-down list yet, and its touch targets are desktop-sized.
+- **The top level is still core's tree.** The drill-down starts at the first chevron you tap. The section's top level is core's sidebar with taller rows, and opening an item there expands the tree inline to show where you are. Pickers inside modals still expand inline too, with the larger chevron.
+- **Drill-down rows show less than tree rows.** Rows don't show draft, unpublished or protected states, and only the open item is highlighted, not its ancestors.
 - **It depends on core internals.** The header, `umb-app`'s min-width and the editor fixes reach into core's shadow DOM markup, and the log viewer context is found by its token's alias, because the token isn't exported. A minor Umbraco release could break any of these. Every selector is narrow-only, so a break degrades to core's layout rather than to a broken desktop.
 - **Footers can take three lines.** In a modal, Close, Save and preview, Save, and Save and publish wrap onto up to three rows.
-- **Some modals are still too wide.** The schedule publish, unpublish and element schedule modals set `min-width: 600px`. Wide tables inside editors (such as index search results) scroll sideways.
+- **Wide tables stay tables.** Tables inside editors, such as index search results, squeeze or scroll sideways rather than becoming lists.
+- **Block rows are crowded.** With their actions always showing, block list labels are cut short. Micro drops the Edit action on phones, because tapping the row opens the same editor, but settings, copy and delete still take a third of the row.
+- **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
 
