@@ -207,9 +207,10 @@ export function patchCoreStyles() {
 			@media (hover: none) {
 				.umb-block-list__block {
 					display: grid;
-					grid-template-columns: minmax(0, 1fr) auto;
+					/* Room for four actions, so cards line up whether a block has three or four. */
+					grid-template-columns: minmax(0, 1fr) minmax(min-content, 113px);
 					align-items: center;
-					gap: var(--uui-size-space-1);
+					gap: var(--uui-size-space-2);
 				}
 				.umb-block-list__block > umb-extension-slot {
 					grid-column: 1;
@@ -221,6 +222,36 @@ export function patchCoreStyles() {
 					grid-column: 2;
 					grid-row: 1;
 					position: static;
+					justify-self: end;
+				}
+			}
+		`,
+	);
+
+	// The block's card has a 250px minimum; beside its actions it must shrink, or it runs under them.
+	patchElementStyles(
+		'umb-ref-list-block',
+		css`
+			@media ${narrow} {
+				uui-ref-node {
+					min-width: 0;
+				}
+			}
+		`,
+	);
+
+	// Reference cards (blocks, picked items): names take up to two lines instead of cutting off early.
+	patchElementStyles(
+		'uui-ref-node',
+		css`
+			@media ${narrow} {
+				#name {
+					white-space: normal;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					line-clamp: 2;
+					overflow-wrap: anywhere;
 				}
 			}
 		`,

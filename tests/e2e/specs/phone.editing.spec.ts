@@ -1,92 +1,163 @@
-import { test, expect } from '@playwright/test';
-import { FEATURES, HOME, modalEdges, open } from './helpers.js';
+import { test, expect } from "@playwright/test";
+import { FEATURES, HOME, modalEdges, open } from "./helpers.js";
 
-test('renames and publishes a page', async ({ page }) => {
-	const url = `section/content/workspace/document/edit/${FEATURES}/invariant`;
-	const name = () => page.locator('#name-input input').first();
-	await open(page, url);
-	const original = await name().inputValue();
-	const publish = page.getByRole('button', { name: 'Save and publish' }).first();
-	/** Clicks Save and publish and waits for the server to publish (the toast can come and go quickly). */
-	const saveAndPublish = async () => {
-		const published = page.waitForResponse(
-			(r) => r.request().method() === 'PUT' && /\/document\/[^/]+\/(update-and-)?publish$/.test(new URL(r.url()).pathname),
-		);
-		await publish.click();
-		expect((await published).ok()).toBe(true);
-	};
+test("renames and publishes a page", async ({ page }) => {
+  const url = `section/content/workspace/document/edit/${FEATURES}/invariant`;
+  const name = () => page.locator("#name-input input").first();
+  await open(page, url);
+  const original = await name().inputValue();
+  const publish = page
+    .getByRole("button", { name: "Save and publish" })
+    .first();
+  /** Clicks Save and publish and waits for the server to publish (the toast can come and go quickly). */
+  const saveAndPublish = async () => {
+    const published = page.waitForResponse(
+      (r) =>
+        r.request().method() === "PUT" &&
+        /\/document\/[^/]+\/(update-and-)?publish$/.test(
+          new URL(r.url()).pathname,
+        ),
+    );
+    await publish.click();
+    expect((await published).ok()).toBe(true);
+  };
 
-	try {
-		await name().fill(`${original} (phone test)`);
-		await expect(publish).toBeInViewport();
-		await saveAndPublish();
+  try {
+    await name().fill(`${original} (phone test)`);
+    await expect(publish).toBeInViewport();
+    await saveAndPublish();
 
-		await open(page, url);
-		await expect(name()).toHaveValue(`${original} (phone test)`);
-	} finally {
-		await open(page, url);
-		await name().fill(original);
-		await saveAndPublish();
-	}
+    await open(page, url);
+    await expect(name()).toHaveValue(`${original} (phone test)`);
+  } finally {
+    await open(page, url);
+    await name().fill(original);
+    await saveAndPublish();
+  }
 });
 
-test('stacks sidebar modals with a strip of each layer showing on the left', async ({ page }) => {
-	await open(page, `section/content/workspace/document/edit/${HOME}/invariant`);
-	await page.locator('umb-block-list-entry').first().click();
-	await expect.poll(() => modalEdges(page)).toEqual([12]);
+test("stacks sidebar modals with a strip of each layer showing on the left", async ({
+  page,
+}) => {
+  await open(page, `section/content/workspace/document/edit/${HOME}/invariant`);
+  await page.locator("umb-block-list-entry").first().click();
+  await expect.poll(() => modalEdges(page)).toEqual([12]);
 
-	await page.locator('uui-modal-sidebar').getByText('Blog', { exact: true }).first().click();
-	await expect.poll(() => modalEdges(page)).toEqual([12, 22]);
+  await page
+    .locator("uui-modal-sidebar")
+    .getByText("Blog", { exact: true })
+    .first()
+    .click();
+  await expect.poll(() => modalEdges(page)).toEqual([12, 22]);
 
-	// The top layer's footer actions are all on screen.
-	await expect(page.locator('uui-modal-sidebar').last().getByRole('button', { name: 'Save and publish' })).toBeInViewport();
+  // The top layer's footer actions are all on screen.
+  await expect(
+    page
+      .locator("uui-modal-sidebar")
+      .last()
+      .getByRole("button", { name: "Save and publish" }),
+  ).toBeInViewport();
 });
 
-test('publishing dialogs fit the screen', async ({ page }) => {
-	await open(page, `section/content/workspace/document/edit/${FEATURES}/invariant`);
-	await page.locator('umb-workspace-action-menu #popover-trigger, umb-workspace-action-menu uui-button').last().click();
-	await page.getByText('Schedule publish').last().click();
-	const dialog = page.locator('umb-document-schedule-modal');
-	await expect(dialog).toBeVisible();
-	const box = await dialog.boundingBox();
-	expect(box!.x).toBeGreaterThanOrEqual(0);
-	expect(box!.x + box!.width).toBeLessThanOrEqual(390);
-	await page.getByRole('button', { name: 'Close' }).last().click();
+test("publishing dialogs fit the screen", async ({ page }) => {
+  await open(
+    page,
+    `section/content/workspace/document/edit/${FEATURES}/invariant`,
+  );
+  await page
+    .locator(
+      "umb-workspace-action-menu #popover-trigger, umb-workspace-action-menu uui-button",
+    )
+    .last()
+    .click();
+  await page.getByText("Schedule publish").last().click();
+  const dialog = page.locator("umb-document-schedule-modal");
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Close" }).last().click();
 });
 
-test('rollback lists versions above the selected version, inside the screen', async ({ page }) => {
-	await open(page, `section/content/workspace/document/edit/${HOME}/invariant`);
-	await page.locator('umb-workspace-entity-action-menu').first().click();
-	await page.locator('umb-entity-action-list').getByText('Rollback').click();
-	const modal = page.locator('umb-content-rollback-modal');
-	const versions = modal.locator('#box-left');
-	const selected = modal.locator('#box-right');
-	await expect(selected.locator('uui-table-row').first()).toBeVisible();
-	await expect.poll(() => modalEdges(page)).toEqual([12]);
+test("rollback lists versions above the selected version, inside the screen", async ({
+  page,
+}) => {
+  await open(page, `section/content/workspace/document/edit/${HOME}/invariant`);
+  await page.locator("umb-workspace-entity-action-menu").first().click();
+  await page.locator("umb-entity-action-list").getByText("Rollback").click();
+  const modal = page.locator("umb-content-rollback-modal");
+  const versions = modal.locator("#box-left");
+  const selected = modal.locator("#box-right");
+  await expect(selected.locator("uui-table-row").first()).toBeVisible();
+  await expect.poll(() => modalEdges(page)).toEqual([12]);
 
-	const top = (await versions.boundingBox())!;
-	const below = (await selected.boundingBox())!;
-	expect(below.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
-	expect(below.x + below.width).toBeLessThanOrEqual(390);
-	await modal.getByRole('button', { name: 'Cancel' }).click();
+  const top = (await versions.boundingBox())!;
+  const below = (await selected.boundingBox())!;
+  expect(below.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
+  expect(below.x + below.width).toBeLessThanOrEqual(390);
+  await modal.getByRole("button", { name: "Cancel" }).click();
 });
 
-test('picked items show Remove without hovering', async ({ page }) => {
-	// The first blog article's author and categories (the articles differ between Clean versions).
-	await open(page, 'section/content');
-	await page.locator('umb-section-sidebar #caret-button').first().click(); // Home
-	const drill = page.locator('umb-micro-drill');
-	await drill.locator('li', { hasText: 'Blog' }).locator('.drill').click();
-	await expect(drill.locator('h2')).toHaveText('Blog');
-	await drill.locator('li .open').first().click();
-	await expect(page.locator('umb-content-workspace-view-edit uui-tab:visible').first()).toBeVisible();
-	// Clean 8 and later keep the pickers on an Article Details tab; Clean 7 on the Content tab.
-	const details = page.locator('umb-content-workspace-view-edit uui-tab:visible', { hasText: 'Article Details' });
-	if (await details.count()) await details.click();
-	const ref = page.locator('umb-property uui-ref-node').first();
-	await expect(ref).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Remove' }).first()).toBeVisible();
-	await expect
-		.poll(() => ref.evaluate((el) => getComputedStyle(el.shadowRoot!.querySelector('#actions-container')!).opacity))
-		.toBe('1');
+test("picked items show Remove without hovering", async ({ page }) => {
+  // The first blog article's author and categories (the articles differ between Clean versions).
+  await open(page, "section/content");
+  await page.locator("umb-section-sidebar #caret-button").first().click(); // Home
+  const drill = page.locator("umb-micro-drill");
+  await drill.locator("li", { hasText: "Blog" }).locator(".drill").click();
+  await expect(drill.locator("h2")).toHaveText("Blog");
+  await drill.locator("li .open").first().click();
+  await expect(
+    page.locator("umb-content-workspace-view-edit uui-tab:visible").first(),
+  ).toBeVisible();
+  // Clean 8 and later keep the pickers on an Article Details tab; Clean 7 on the Content tab.
+  const details = page.locator(
+    "umb-content-workspace-view-edit uui-tab:visible",
+    { hasText: "Article Details" },
+  );
+  if (await details.count()) await details.click();
+  const ref = page.locator("umb-property uui-ref-node").first();
+  await expect(ref).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Remove" }).first(),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      ref.evaluate(
+        (el) =>
+          getComputedStyle(el.shadowRoot!.querySelector("#actions-container")!)
+            .opacity,
+      ),
+    )
+    .toBe("1");
+});
+
+test("block cards line up beside their actions, inside the property", async ({
+  page,
+}) => {
+  await open(page, `section/content/workspace/document/edit/${FEATURES}`);
+  const entries = page.locator("umb-block-list-entry");
+  await expect(entries.first()).toBeVisible();
+  const rows = await entries.evaluateAll((els) =>
+    els.slice(0, 6).map((el) => {
+      // The card is rendered inside the block's extension slot, in a shadow root of its own.
+      const slot = el.shadowRoot!.querySelector("umb-extension-slot")!;
+      const card = (slot.shadowRoot ?? slot)
+        .querySelector("umb-ref-list-block")!
+        .getBoundingClientRect();
+      const actions = el
+        .shadowRoot!.querySelector("umb-block-action-list")!
+        .getBoundingClientRect();
+      return {
+        cardRight: Math.round(card.right),
+        actionsLeft: Math.round(actions.left),
+        rowRight: Math.round(el.getBoundingClientRect().right),
+        actionsRight: Math.round(actions.right),
+      };
+    }),
+  );
+  for (const row of rows) {
+    expect(row.cardRight).toBeLessThanOrEqual(row.actionsLeft);
+    expect(row.actionsRight).toBeLessThanOrEqual(row.rowRight);
+  }
+  expect(new Set(rows.map((r) => r.cardRight)).size).toBe(1);
 });
