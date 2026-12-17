@@ -47,6 +47,18 @@ function isDraft(item: any): boolean {
 	return variants.length > 0 && variants.every((v) => v.state === 'Draft' || v.state === 'NotCreated');
 }
 
+/**
+ * The item's flags (pending changes, scheduled, protected...) for core's entity signs, from the item
+ * and its variants, as core's document tree item gathers them.
+ */
+function itemFlags(item: any): Array<{ alias: string }> {
+	const aliases = new Set<string>();
+	for (const flag of item?.flags ?? []) aliases.add(flag.alias);
+	for (const variant of item?.variants ?? []) for (const flag of variant?.flags ?? []) aliases.add(flag.alias);
+	if (item?.isProtected) aliases.add('Umb.IsProtected');
+	return [...aliases].map((alias) => ({ alias }));
+}
+
 export class MicroDrillEvent extends Event {
 	constructor(public readonly item: any) {
 		super('micro-drill', { bubbles: true, composed: true });
@@ -222,11 +234,10 @@ export class UmbMicroDrillElement extends UmbLitElement {
 			?data-draft=${isDraft(item)}
 			?data-active=${this.#isActive(item.entityType, item.unique)}>
 			<button type="button" class="open" ?disabled=${disabled} @click=${() => this.#open(item.entityType, item.unique)}>
-				<umb-icon name=${treeItemIcon(item)}></umb-icon>
+				<umb-entity-sign-bundle .entityType=${item.entityType} .entityFlags=${itemFlags(item)}>
+					<umb-icon name=${treeItemIcon(item)}></umb-icon>
+				</umb-entity-sign-bundle>
 				<span class="name">${name}</span>
-				${item.isProtected
-					? html`<uui-icon class="flag" name="icon-lock" title="Public access restricted"></uui-icon>`
-					: nothing}
 			</button>
 			<umb-entity-actions-table-column-view
 				.value=${{ entityType: item.entityType, unique: item.unique, name }}></umb-entity-actions-table-column-view>
@@ -320,18 +331,16 @@ export class UmbMicroDrillElement extends UmbLitElement {
 			text-align: start;
 			cursor: pointer;
 		}
-		.open umb-icon {
+		.open umb-entity-sign-bundle {
 			flex: 0 0 auto;
+			display: inline-flex;
+		}
+		.open umb-icon {
 			font-size: 18px;
 		}
 		li[data-draft] .name,
 		li[data-draft] umb-icon {
 			opacity: 0.6;
-		}
-		.flag {
-			flex: none;
-			font-size: 12px;
-			color: var(--uui-color-text-alt);
 		}
 		.name {
 			overflow: hidden;

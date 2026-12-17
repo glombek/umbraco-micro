@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Drill-down rows show core's entity signs, as tree rows do: pending changes, scheduled publishing and restricted access. They replace Micro's own lock.
+- Drill-down levels stop listening for tree changes once they close.
+
 ## 0.2.0-alpha
 
 Phone navigation and the rest of the backoffice's chrome, so that more than the editors fits a phone.
