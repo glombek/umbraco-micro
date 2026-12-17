@@ -35,3 +35,19 @@ test('drills two levels, opens an item, and back returns to the same level with 
 	await expect(drill(page)).toHaveCount(0);
 	await expect(section(page).locator('umb-section-sidebar')).toBeVisible();
 });
+
+test('the … actions open as a sheet above the tab bar, and run', async ({ page }) => {
+	await open(page, 'section/content');
+	await section(page).locator('#caret-button').first().click();
+	await drill(page).locator('li', { hasText: 'About' }).locator('umb-entity-actions-table-column-view uui-button').first().click();
+	const sheet = page.locator('umb-dropdown #dropdown-popover').filter({ visible: true });
+	await expect(sheet).toBeVisible();
+	const box = (await sheet.boundingBox())!;
+	const tabBar = (await page.locator('umb-micro-tab-bar nav').boundingBox())!;
+	expect(box.x).toBeGreaterThanOrEqual(0);
+	expect(box.x + box.width).toBeLessThanOrEqual(390);
+	expect(box.y + box.height).toBeLessThanOrEqual(tabBar.y);
+
+	await page.locator('umb-entity-action-list').filter({ visible: true }).getByText('Sort children').click();
+	await expect(page.getByRole('heading', { name: 'Sort children' })).toBeVisible();
+});

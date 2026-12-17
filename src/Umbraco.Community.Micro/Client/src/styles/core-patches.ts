@@ -201,6 +201,44 @@ export function patchCoreStyles() {
 		patchElementStyles(tag, singleColumn);
 	}
 
+	// Dropdown menus (the … entity actions and others built on umb-dropdown) open as a sheet along the
+	// bottom of the screen, above the tab bar, instead of hanging off their button. The popover is in the
+	// top layer and positioned with an inline transform and margin, so these need !important.
+	patchElementStyles(
+		'umb-dropdown',
+		css`
+			@media ${narrow} {
+				#dropdown-popover {
+					position: fixed !important;
+					inset: auto var(--uui-size-space-3)
+						calc(var(--micro-tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px) + var(--uui-size-space-3))
+						var(--uui-size-space-3) !important;
+					width: auto !important;
+					transform: none !important;
+					margin: 0 !important;
+					max-height: 70dvh;
+					overflow-y: auto;
+					overscroll-behavior: contain;
+					border-radius: var(--uui-border-radius-3, 12px);
+					box-shadow: var(--uui-shadow-depth-5, 0 8px 32px rgba(0, 0, 0, 0.3));
+				}
+				#dropdown-popover::backdrop {
+					background: rgba(0, 0, 0, 0.3);
+				}
+			}
+		`,
+	);
+	patchElementStyles(
+		'umb-entity-actions-dropdown',
+		css`
+			@media ${narrow} {
+				umb-entity-action-list {
+					display: block;
+				}
+			}
+		`,
+	);
+
 	// Collection toolbar (Create, filter, filters, view switcher): one row that scrolls sideways when the
 	// filters don't fit, with the filter field shrinking first.
 	patchElementStyles(
