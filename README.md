@@ -27,6 +27,7 @@ Status: **barebones, for Umbraco 17, 18 and 19.** It works end to end, with roug
 - **No hover needed.** Phones can't hover, so on touch screens the actions that core shows on hover are always visible. That covers the … and + on tree rows, Remove on picked items and media, a property's … menu, actions on content cards and in the document type designer, and copy, settings and delete on blocks. Block list rows put the actions beside the label, and leave out Edit, which does the same as tapping the row.
 - **Info views fit.** The Info views of documents, media, elements, blueprints and data types, and the user, user group and relation type editors, are one column instead of content plus a 350px column.
 - **Tables become cards.** Core's tables (languages, user groups, extensions, index search results, list views in table mode...) show one card per row, with each value under its column name. Redirect URL management shows a card per redirect.
+- **Code editors fit.** Templates, partial views, scripts and stylesheets run edge to edge, the template toolbar wraps, and the code editor hides its minimap on phones.
 - **Rollback fits.** The rollback dialog lists versions above the one you picked, and shows its values as a list, each under its alias, instead of a two-column table beside the versions.
 - **Lists fit.** Content list views show one card per row, and media grids and the media picker two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
@@ -110,6 +111,7 @@ This is a few hours' work, so expect rough edges:
 - **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
+- **Drag to sort is unverified on touch.** Sort children and the document type designer sort by dragging, which uses the browser's drag and drop. Chromium's touch emulation can't tell whether that works with a finger. Sort children also offers Sort by field, which needs no dragging.
 - **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
 - **Tested on the latest 17, 18 and 19 only.** The suite passes on 17.9, 18.4 and 19.0. The package allows any 17, 18 or 19 release, but earlier 17 and 18 releases haven't been tried. Before 19, Search keeps core's Examine Management dashboard, with only its results restyled, rather than Micro's index cards.
 

@@ -54,3 +54,16 @@ test('Umbraco 17 and 18 Examine search results are cards', async ({ page }) => {
 	expect(box.x + box.width).toBeLessThanOrEqual(390);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('the template editor runs edge to edge, without a minimap', async ({ page }) => {
+	await open(page, 'section/settings/workspace/template-root');
+	await page.getByText('Master', { exact: true }).first().click();
+	await expect(page).toHaveURL(/template\/edit\//);
+	const editor = page.locator('umb-code-editor');
+	await expect(editor.locator('.monaco-editor').first()).toBeVisible();
+	await expect
+		.poll(() => editor.evaluate((el: any) => el.disableMinimap))
+		.toBe(true);
+	const box = await page.locator('umb-template-code-editor-workspace-view uui-box').boundingBox();
+	expect(Math.round(box!.width)).toBe(page.viewportSize()!.width);
+});

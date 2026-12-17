@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Code editors fit.** Templates, partial views, scripts and stylesheets run edge to edge on phones, the template toolbar wraps, and the code editor hides its minimap. Box headers wrap their actions under the headline instead of squeezing it.
 - **Umbraco 17 and 18.** The package targets .NET 10 for Umbraco 17 and 18 as well as .NET 11 for 19, with the same client. Before 19, Examine Management search results are cards. Test sites run Umbraco 18.4 with Clean 8 and 17.9 with Clean 7, and the e2e suite runs against any of them (`MICRO_UMBRACO=17` or `18`).
 - The pins test pins whichever section is fourth, since that differs between versions.
 - Drill-down rows show core's entity signs, as tree rows do: pending changes, scheduled publishing and restricted access. They replace Micro's own lock.
