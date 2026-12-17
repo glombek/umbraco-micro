@@ -2,20 +2,16 @@
 
 Open work, roughly in priority order. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
 
-## 1. Umbraco 17 once hung on a publish in CI
+## 1. Umbraco 17 hangs on a publish that adds a redirect (core, SQLite)
 
-- **What happened:** in the CI run for `a9078b0`, the Umbraco 17 job failed "renames and publishes a page" twice (first try and retry), with test timeouts. The other 33 tests passed, and the 18 and 19 jobs passed. The next run (`249c2ca`) passed on all three.
-  - **The trace:** the browser sent `PUT .../update-and-publish` and never got an answer.
-  - **The site log:** the server logged "Document Features (phone test) ... has been published" 3 seconds after the request, so the work was done and the response never came. On the retry a minute later, the publish request was sent and the server never logged a publish at all. Reads went on working throughout. Later tests that write (Sort children) passed, after the browser contexts holding the hung requests had closed.
-  - **Around the same time:** the Examine test had started an ExternalIndex rebuild about a minute earlier. Umbraco 17 registers its distributed background jobs (scheduled publishing and others) a minute after start, which in CI was 19:07:08, against a publish at 19:08:02.
-- **Not reproduced locally:** fresh 17 installs, publishing every 2 seconds for 2 minutes across the background jobs' start, with an index rebuild just before, and with the site pinned to one CPU. No hang.
-- **Not Micro:** Micro has no server code. The request that hung is core's.
-- **A lead:** after a save, core 17 sends server events to connected backoffice clients over SignalR (`ServerEventSender`, `ServerEventRouter`, and for documents `ServerEventAccessService`, which looks up each connected user). That runs within the request. Each test opens and drops a browser context with its own SignalR connection.
-- **Done so far:**
-  - Tests that save, publish or sort (`answered` in `specs/helpers.ts`) fail after 20 seconds without an answer, and attach `server-stacks.txt` (`dotnet-stack`) and `server-async.txt` (`dotnet-dump` `dumpasync`, which shows awaits that hold no thread). CI installs both tools and sets `MICRO_SITE_PID`.
-  - The Examine test waits for its rebuild to finish, rather than polling the search for 45 seconds, so the rebuild no longer runs into the next tests.
-  - CI waits for `server/status` to report `Run`. `/umbraco` answers 200 with a maintenance page during the first start's upgrade, and a test run started then fails to log in.
-- **Next:** if it happens again, read `server-async.txt` in the job's artifact for the publish request's await chain. If it's core, report it to Umbraco with that chain.
+- **What happens:** in CI on Umbraco 17, "renames and publishes a page" sometimes hangs (`a9078b0`, `eaa431c`): the server publishes the page and never answers. The retry hangs too.
+- **What the captured state shows (`eaa431c`, job artifact `e2e-umbraco-17`):**
+  - The publish request's thread is in core's `RedirectTrackingHandler`, run while the publish's scope closes, after its transaction has committed. Renaming the page changed its URL, so core inserts a redirect for the old one (`RedirectUrlService.Register`). That insert is in SQLite's busy wait (`SqliteDataReader.NextResult` → `Thread.Sleep`): another connection holds the write lock.
+  - A minute later it's still there. No other thread is in SQLite or NPoco, and no pending async call is inside a scope, so the lock is held by a connection that isn't doing anything.
+  - The publish holds core 17's `ContentWriteGate` (a semaphore that admits one content save or publish at a time) throughout, so the retry's publish waits on the gate, and every later save or publish would too.
+- **Not found:** which connection holds the lock. Fresh local installs, renaming and publishing every 2 seconds, never hung.
+- **Done:** the Umbraco 17 test site sets `Umbraco:CMS:WebRouting:DisableRedirectUrlTracking`, so a rename adds no redirect and the test doesn't take that path. The tests still capture the server's state if a write hangs (`answered` in `specs/helpers.ts`).
+- **Next:** report it to Umbraco with the stacks: a SQLite site on 17.9 can stop publishing after a rename. If it's fixed upstream, turn redirect tracking back on in the 17 site.
 
 ## 2. Try it on real phones
 

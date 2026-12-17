@@ -120,7 +120,7 @@ The suite logs in, then checks the phone layout at 390×844 and that desktop at 
 
 GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite against all three test sites on every push. It waits for each site's runtime to report `Run`, not just for `/umbraco` to answer, which it does with a maintenance page during the first start's upgrade.
 
-Tests that save, publish or sort wait 20 seconds for the server's answer (`answered` in `specs/helpers.ts`). If it doesn't come, the test fails saying so, and, when `MICRO_SITE_PID` names the site's process and `dotnet-stack` and `dotnet-dump` are installed (as in CI), attaches the site's thread stacks (`server-stacks.txt`) and pending async calls (`server-async.txt`) to the test's results.
+Tests that save, publish or sort wait 20 seconds for the server's answer (`answered` in `specs/helpers.ts`). If it doesn't come, the test fails saying so, and, when `MICRO_SITE_PID` names the site's process and `dotnet-stack` and `dotnet-dump` are installed (as in CI), attaches the site's thread stacks (`server-stacks.txt`) and pending async calls (`server-async.txt`) to the test's results. That's how a hang on Umbraco 17 was traced to core's redirect tracking after a rename, which the 17 test site turns off.
 
 ## Known gaps
 
