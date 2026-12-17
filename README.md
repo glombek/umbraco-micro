@@ -125,7 +125,7 @@ This is a few hours' work, so expect rough edges:
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Drag to sort is unverified on touch.** Sort children and the document type designer sort by dragging, which uses the browser's drag and drop. Chromium's touch emulation can't tell whether that works with a finger. Sort children also offers Sort by field, which needs no dragging.
-- **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
+- **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Hiding the tab bar while typing is tested by focus, not by a real on-screen keyboard. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
 - **Tested on the latest 17, 18 and 19 only.** The suite passes on 17.9, 18.4 and 19.0. The package allows any 17, 18 or 19 release, but earlier 17 and 18 releases haven't been tried. Before 19, Search keeps core's Examine Management dashboard, with only its results restyled, rather than Micro's index cards.
 
 ## Changes

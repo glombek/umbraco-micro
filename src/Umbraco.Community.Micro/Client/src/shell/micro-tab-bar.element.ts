@@ -214,6 +214,10 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 				display: none;
 			}
 		}
+		/* A text field has focus on a touch screen: see typing.ts. */
+		:host([micro-typing]) {
+			display: none;
+		}
 
 		nav {
 			display: flex;

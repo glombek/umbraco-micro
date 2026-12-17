@@ -555,6 +555,10 @@ export function patchCoreStyles() {
 		'umb-workspace-footer',
 		css`
 			@media ${narrow} {
+				/* Nothing to show: see footer/empty-footer.ts. */
+				:host([micro-empty]) {
+					display: none;
+				}
 				umb-extension-slot:not([slot]) {
 					display: none;
 				}

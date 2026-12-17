@@ -2,6 +2,7 @@ import type { UmbControllerHostElement } from '@umbraco-cms/backoffice/controlle
 import { css, unsafeCSS } from '@umbraco-cms/backoffice/external/lit';
 import { MICRO_NARROW_QUERY, MICRO_SHORT_QUERY } from '../narrow.js';
 import './micro-tab-bar.element.js';
+import { installTypingWatch } from './typing.js';
 
 /**
  * Height of the bottom tab bar that replaces the top header on narrow screens, as a custom property
@@ -17,6 +18,10 @@ const backofficeStyles = css`
 		}
 		umb-backoffice-main {
 			height: calc(100% - var(--micro-tab-bar-height) - env(safe-area-inset-bottom, 0px));
+		}
+		/* Typing on a touch screen: the tab bar is hidden (see typing.ts) and the keyboard covers the bottom. */
+		:host([micro-typing]) umb-backoffice-main {
+			height: 100%;
 		}
 	}
 	@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
@@ -76,7 +81,10 @@ export function installShell(host: UmbControllerHostElement) {
 	const app = document.querySelector('umb-app');
 	if (app?.shadowRoot) adopt(app.shadowRoot, appStyles.styleSheet);
 	adopt(backoffice.shadowRoot, backofficeStyles.styleSheet);
-	if (!backoffice.querySelector('umb-micro-tab-bar')) {
-		backoffice.appendChild(document.createElement('umb-micro-tab-bar'));
+	let tabBar = backoffice.querySelector('umb-micro-tab-bar');
+	if (!tabBar) {
+		tabBar = document.createElement('umb-micro-tab-bar');
+		backoffice.appendChild(tabBar);
+		installTypingWatch(backoffice, tabBar);
 	}
 }

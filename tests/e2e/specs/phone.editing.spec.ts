@@ -208,3 +208,24 @@ test('a document opened from a picker wraps its footer onto two rows, Close with
 	expect(await top('Save')).toBe(close);
 	expect(await top('Save and publish')).toBeGreaterThan(close);
 });
+
+test("the tab bar steps aside while typing, and the editor takes its place", async ({
+  page,
+}) => {
+  await open(page, `section/content/workspace/document/edit/${FEATURES}/invariant`);
+  const tabBar = page.locator("umb-micro-tab-bar");
+  const main = page.locator("umb-backoffice-main");
+  await expect(tabBar).toBeVisible();
+  const before = (await main.boundingBox())!.height;
+
+  // The name field focuses itself as the page loads; that doesn't count, as no keyboard opens.
+  await expect(tabBar).toBeVisible();
+  await page.locator("#name-input input").first().tap();
+  await expect(tabBar).toBeHidden();
+  await expect.poll(async () => (await main.boundingBox())!.height).toBeGreaterThan(before);
+
+  // Leaving the field brings it back.
+  await page.locator("#name-input input").first().blur();
+  await expect(tabBar).toBeVisible();
+  await expect.poll(async () => (await main.boundingBox())!.height).toBe(before);
+});

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, section } from './helpers.js';
+import { FEATURES, open, section } from './helpers.js';
 
 test('lays the page out at phone width, with the tab bar instead of the header', async ({ page }) => {
 	await open(page, 'section/settings');
@@ -101,4 +101,15 @@ test('sections pinned in More get tabs, and stay pinned', async ({ page }) => {
 	await expect(tabs).toHaveCount(4);
 	await expect(tabs.nth(1)).not.toContainText('Media');
 	await page.evaluate(() => localStorage.removeItem('umbraco-micro:pinned-sections'));
+});
+
+test('a workspace with nothing in its footer leaves no band above the tab bar', async ({ page }) => {
+	await open(page, 'section/settings/workspace/document-type-root');
+	const footer = page.locator('umb-workspace-footer');
+	await expect(footer).toHaveAttribute('micro-empty', '');
+	await expect(footer).toBeHidden();
+
+	// A document's footer, with its buttons, stays.
+	await open(page, `section/content/workspace/document/edit/${FEATURES}/invariant`);
+	await expect(page.getByRole('button', { name: 'Save and publish' }).first()).toBeInViewport();
 });
