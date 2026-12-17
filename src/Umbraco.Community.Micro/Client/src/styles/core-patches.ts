@@ -58,6 +58,13 @@ export function patchCoreStyles() {
 					grid-column: 1 / -1;
 				}
 			}
+			/* Phones can't hover, so a row's … and + would only show once it's open. */
+			@media ${narrow} and (hover: none) {
+				:host(:not([disabled])) #actions-container {
+					opacity: 1;
+					width: auto;
+				}
+			}
 		`,
 	);
 
