@@ -701,4 +701,23 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// The media picker: two thumbnails per row, as in the Media section, and a toolbar that fits.
+	patchElementStyles(
+		'umb-media-picker-modal',
+		css`
+			@media ${narrow} {
+				#toolbar {
+					gap: var(--uui-size-space-3);
+				}
+				#search {
+					min-width: 0;
+				}
+				#media-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					grid-auto-rows: 160px;
+					gap: var(--uui-size-space-3);
+				}
+			}
+		`,
+	);
 }

@@ -28,7 +28,7 @@ Status: **barebones, for Umbraco 17, 18 and 19.** It works end to end, with roug
 - **Info views fit.** The Info views of documents, media, elements, blueprints and data types, and the user, user group and relation type editors, are one column instead of content plus a 350px column.
 - **Tables become cards.** Core's tables (languages, user groups, extensions, index search results, list views in table mode...) show one card per row, with each value under its column name. Redirect URL management shows a card per redirect.
 - **Rollback fits.** The rollback dialog lists versions above the one you picked, and shows its values as a list, each under its alias, instead of a two-column table beside the versions.
-- **Lists fit.** Content list views show one card per row, and media grids two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
+- **Lists fit.** Content list views show one card per row, and media grids and the media picker two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
   - Log Viewer › Overview is a single column with the error and level counts first.
   - Log Viewer › Search is a phone list instead of the table. It has a search box, level chips, newest or oldest first, and paging, and you can tap an entry to see its exception and properties. It uses core's log viewer context, so the filters are the same ones the desktop table uses.
