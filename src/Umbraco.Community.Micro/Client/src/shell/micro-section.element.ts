@@ -193,7 +193,7 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 						? html`<div id="bar">
 								<button id="back" type="button" @click=${this.#onBack}>
 									<uui-icon name="icon-navigation-left"></uui-icon>
-									<span>${label}</span>
+									<span>${this._drill[this._drill.length - 1]?.name ?? label}</span>
 								</button>
 							</div>`
 						: nothing}

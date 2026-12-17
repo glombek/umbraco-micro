@@ -46,7 +46,7 @@ test('More lists every section and switches to it', async ({ page }) => {
 	await page.locator('umb-micro-tab-bar button.tab').last().click();
 	const sheet = page.locator('umb-micro-tab-bar #sheet');
 	await expect(sheet).toBeVisible();
-	await sheet.getByRole('button', { name: 'Settings' }).click();
+	await sheet.getByRole('button', { name: 'Settings', exact: true }).click();
 	await expect(page).toHaveURL(/section\/settings/);
 	await expect(sheet).toBeHidden();
 });
@@ -59,4 +59,24 @@ test('can be added to the home screen as an app', async ({ page }) => {
 	expect(manifest.start_url).toBe('/umbraco/');
 	const cdp = await page.context().newCDPSession(page);
 	expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
+});
+
+test('sections pinned in More get tabs, and stay pinned', async ({ page }) => {
+	await open(page, 'section/content');
+	await page.evaluate(() => localStorage.removeItem('umbraco-micro:pinned-sections'));
+	const tabs = page.locator('umb-micro-tab-bar nav .tab');
+	await page.locator('umb-micro-tab-bar').getByText('More').click();
+	await page.getByRole('button', { name: 'Pin Settings to the tab bar' }).click();
+	await expect(tabs).toHaveCount(5);
+	await expect(tabs.nth(3)).toContainText('Settings');
+	// Four pins is the most; the rest can't be pinned until one is unpinned.
+	await expect(page.getByRole('button', { name: 'Pin Users to the tab bar' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Unpin Media from the tab bar' }).click();
+	await expect(page.getByRole('button', { name: 'Pin Users to the tab bar' })).toBeEnabled();
+
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	await expect(tabs).toHaveCount(4);
+	await expect(tabs.nth(1)).not.toContainText('Media');
+	await page.evaluate(() => localStorage.removeItem('umbraco-micro:pinned-sections'));
 });

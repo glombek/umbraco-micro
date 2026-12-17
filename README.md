@@ -14,7 +14,8 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
 
 ## What it does on a phone
 
-- **Bottom tab bar instead of the header.** The first three sections get tabs. **µ More** opens a sheet with every section you can access, plus the header apps (search, help, your user menu). As in the header, switching back to a section returns you to where you were in it.
+- **Bottom tab bar instead of the header.** The first three sections get tabs. **µ More** opens a sheet with every section you can access, plus the header apps (search, help, your user menu). Pin up to four sections from the sheet to choose your own tabs; pins are kept in the browser. As in the header, switching back to a section returns you to where you were in it.
+- **Back says where it goes.** In an editor, the back button names the drill-down level you came from, or the section.
 - **Navigator, then editor.** A section opens on its menus and trees, full width. Opening an item shows Umbraco's own editor, also full width, with a back bar. Back returns to the navigator without closing the editor, and a rail on the right edge takes you back to it. The **Dashboards** row opens the section's dashboards.
 - **Trees drill down.** Tree rows are 48px tall, with the expand chevron as its own 48px target on the right. Tapping the chevron opens the item's children as a screen of their own, with an up button, instead of nesting them a level deeper in a narrow tree. Each row keeps its actions (… and +), and the item you have open is highlighted. The level you were on is kept while you edit, so back returns to it. Lists reload after create, delete, move or sort, and load 50 at a time.
 - **Sideways too.** A phone held sideways is wider than 800px but under 500px tall, so it gets the phone layout too, with an icon-only tab bar and shorter headers.
@@ -89,6 +90,7 @@ This is a few hours' work, so expect rough edges:
 - **Only `umb-table` becomes cards.** Tables built some other way (directly with `uui-table`) still squeeze or scroll sideways.
 - **Block rows are crowded.** With their actions always showing, block list labels are cut short. Micro drops the Edit action on phones, because tapping the row opens the same editor, but settings, copy and delete still take a third of the row.
 - **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
+- **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
 

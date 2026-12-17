@@ -18,8 +18,22 @@ const SECTION_ICONS: Record<string, string> = {
 	'Umb.Section.Help': 'icon-help-alt',
 };
 
-/** How many sections get their own tab; the rest go in the More sheet. */
+/** How many sections get their own tab by default; the rest go in the More sheet. */
 const VISIBLE_SECTIONS = 3;
+/** Most tabs a person can pin: with More, five, as on most phone apps. */
+const MAX_PINNED = 4;
+
+/** The sections a person pinned to the tab bar, by alias, kept in this browser. */
+const PINNED_KEY = 'umbraco-micro:pinned-sections';
+
+function readPinned(): Array<string> | null {
+	try {
+		const value = JSON.parse(localStorage.getItem(PINNED_KEY) ?? 'null');
+		return Array.isArray(value) ? value.filter((a) => typeof a === 'string') : null;
+	} catch {
+		return null;
+	}
+}
 
 /**
  * Bottom navigation for narrow screens. It replaces the top header: the first sections get tabs, and
@@ -30,6 +44,8 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 	@state() private _sections: Array<ManifestSection> = [];
 	@state() private _activePathname = '';
 	@state() private _moreOpen = false;
+	/** Aliases pinned in the More sheet, or null for the default (the first sections). */
+	@state() private _pinned: Array<string> | null = readPinned();
 
 	/** The last URL visited in each section, so switching back returns there (as the core header does). */
 	#lastPathBySection = new Map<string, string>();
@@ -70,6 +86,34 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 		history.pushState(null, '', target);
 	}
 
+	/** The sections with a tab: the pinned ones that still exist, in pin order, or else the first few. */
+	get #tabSections(): Array<ManifestSection> {
+		if (this._pinned) {
+			const pinned = this._pinned
+				.map((alias) => this._sections.find((s) => s.alias === alias))
+				.filter((s): s is ManifestSection => !!s);
+			if (pinned.length) return pinned;
+		}
+		return this._sections.slice(0, VISIBLE_SECTIONS);
+	}
+
+	#togglePin(section: ManifestSection) {
+		let pinned = this.#tabSections.map((s) => s.alias);
+		if (pinned.includes(section.alias)) {
+			if (pinned.length === 1) return; // keep at least one tab
+			pinned = pinned.filter((a) => a !== section.alias);
+		} else {
+			if (pinned.length >= MAX_PINNED) return; // the button is disabled; unpin one first
+			pinned = [...pinned, section.alias];
+		}
+		this._pinned = pinned;
+		try {
+			localStorage.setItem(PINNED_KEY, JSON.stringify(pinned));
+		} catch {
+			// Private browsing: the pins last until the page reloads.
+		}
+	}
+
 	#renderTab(section: ManifestSection) {
 		const active = section.meta.pathname === this._activePathname;
 		return html`<button
@@ -84,7 +128,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 	}
 
 	override render() {
-		const visible = this._sections.slice(0, VISIBLE_SECTIONS);
+		const visible = this.#tabSections;
 		const moreActive = !visible.some((s) => s.meta.pathname === this._activePathname);
 		return html`
 			<nav>
@@ -118,15 +162,36 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 					${repeat(
 						this._sections,
 						(s) => s.alias,
-						(s) => html`<li>
-							<button
-								type="button"
-								?data-active=${s.meta.pathname === this._activePathname}
-								@click=${() => this.#open(s)}>
-								<uui-icon name=${SECTION_ICONS[s.alias] ?? 'icon-folder'}></uui-icon>
-								<span>${this.localize.string(s.meta.label || s.name)}</span>
-							</button>
-						</li>`,
+						(s) => {
+							const label = this.localize.string(s.meta.label || s.name);
+							const pinned = this.#tabSections.includes(s);
+							const full = !pinned && this.#tabSections.length >= MAX_PINNED;
+							return html`<li>
+								<button
+									type="button"
+									class="section"
+									?data-active=${s.meta.pathname === this._activePathname}
+									@click=${() => this.#open(s)}>
+									<uui-icon name=${SECTION_ICONS[s.alias] ?? 'icon-folder'}></uui-icon>
+									<span>${label}</span>
+								</button>
+								<button
+									type="button"
+									class="pin"
+									?data-pinned=${pinned}
+									aria-pressed=${pinned ? 'true' : 'false'}
+									aria-label=${pinned ? `Unpin ${label} from the tab bar` : `Pin ${label} to the tab bar`}
+									?disabled=${full}
+									title=${pinned
+										? 'Pinned to the tab bar'
+										: full
+											? 'The tab bar is full: unpin a section first'
+											: 'Pin to the tab bar'}
+									@click=${() => this.#togglePin(s)}>
+									<uui-icon name="icon-pushpin"></uui-icon>
+								</button>
+							</li>`;
+						},
 					)}
 				</ul>
 			</div>
@@ -246,6 +311,26 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			list-style: none;
 			margin: 0;
 			padding: var(--uui-size-space-2) 0;
+		}
+		li {
+			display: flex;
+			align-items: stretch;
+		}
+		li .pin {
+			flex: 0 0 52px;
+			width: 52px;
+			justify-content: center;
+			padding: 0;
+			color: var(--uui-color-disabled-contrast, #a1a1a1);
+			opacity: 0.6;
+		}
+		li .pin:disabled {
+			opacity: 0.25;
+			cursor: default;
+		}
+		li .pin[data-pinned] {
+			color: var(--uui-color-interactive-emphasis);
+			opacity: 1;
 		}
 		li button {
 			display: flex;

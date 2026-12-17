@@ -25,6 +25,7 @@ test('drills two levels, opens an item, and back returns to the same level with 
 	await expect(page).toHaveURL(/workspace\/document-type\/edit\//);
 	await expect(section(page).locator('#editor')).toBeVisible();
 
+	await expect(section(page).locator('#back')).toContainText('Pages');
 	await section(page).locator('#back').click();
 	await expect(drill(page).locator('h2')).toHaveText('Pages');
 	await expect(drill(page).locator('li[data-active]')).toContainText('Article List');
