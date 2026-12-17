@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { FEATURES, open } from './helpers.js';
+import { FEATURES, UMBRACO, open } from './helpers.js';
 
 const blockNames = (page: import('@playwright/test').Page) =>
 	page.locator('umb-block-list-entry').evaluateAll((entries) =>
@@ -34,7 +34,9 @@ test("a block's actions are behind one … button, as a menu above the tab bar",
 
 	await entry.getByRole('button', { name: /^Actions for/ }).click();
 	const menu = entry.locator('#micro-block-menu');
-	await expect(menu.locator('uui-menu-item')).toHaveText([/Settings/, /Library/, /Copy/, /Delete/]);
+	// The menu lists the block's actions as registered: Transfer to Library arrived in Umbraco 19.
+	const expected = UMBRACO >= 19 ? [/Settings/, /Library/, /Copy/, /Delete/] : [/Settings/, /Copy/, /Delete/];
+	await expect(menu.locator('uui-menu-item')).toHaveText(expected);
 	await page.waitForTimeout(300);
 	await page.screenshot({ path: 'test-results/block-menu.png' });
 	const box = (await menu.locator('.micro-menu').boundingBox())!;
