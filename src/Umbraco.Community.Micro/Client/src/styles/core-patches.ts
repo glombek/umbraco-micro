@@ -6,18 +6,58 @@ const narrow = unsafeCSS(MICRO_NARROW_QUERY);
 
 /** Narrow-screen fixes to core layout elements that the editors are built from. */
 export function patchCoreStyles() {
-	// Workspace view tabs (Content, Info, ...): icons only, so the name field keeps its width.
+	// Text boxes: 44px tall, a comfortable target for a finger, rather than core's 33px. Set once on the
+	// app, so inputs that set their own height (sort order numbers, compact filters) keep it.
+	patchElementStyles(
+		'umb-app',
+		css`
+			@media ${narrow} {
+				:host {
+					--uui-input-height: 44px;
+				}
+			}
+		`,
+	);
+
+	// Workspace views (Content, Info, and any a package adds): a segmented control on a row of its own
+	// under the name, as a phone app switches views, rather than core's tabs squeezed beside the name.
+	// Labels only; the icons are for the desktop's tall tabs. The control is core's own tab group, so
+	// views that don't fit still go behind its … button.
 	patchElementStyles(
 		'umb-workspace-editor',
 		css`
 			@media ${narrow} {
+				uui-tab-group[slot='navigation'] {
+					box-sizing: border-box;
+					width: 100%;
+					height: auto;
+					padding: 2px;
+					border-radius: 9px;
+					background: var(--uui-color-surface-alt);
+					--uui-tab-divider: transparent;
+				}
 				uui-tab-group[slot='navigation'] uui-tab {
-					font-size: 0;
-					min-width: 48px;
-					--uui-tab-padding-horizontal: var(--uui-size-3);
+					flex: 1 1 auto;
+					height: 36px;
+					border-radius: 7px;
+					font-size: var(--uui-type-small-size, 13px);
+					font-weight: 600;
+					color: var(--uui-color-text);
+					--uui-tab-text: var(--uui-color-text);
+					--uui-tab-text-active: var(--uui-color-text);
+					--uui-tab-text-hover: var(--uui-color-text);
+					--uui-tab-padding-horizontal: var(--uui-size-space-3);
+					/* No underline: the selected segment is the raised one. UUI versions name its colour differently. */
+					--uui-color-current: transparent;
+					--uui-color-current-emphasis: transparent;
+					--uui-color-current-standalone: transparent;
+				}
+				uui-tab-group[slot='navigation'] uui-tab[active] {
+					background: var(--uui-color-surface);
+					box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 				}
 				uui-tab-group[slot='navigation'] div[slot='icon'] {
-					font-size: var(--uui-type-default-size, 14px);
+					display: none;
 				}
 				umb-badge {
 					font-size: var(--uui-type-small-size, 12px);
@@ -25,14 +65,48 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// The editor's … (entity actions) beside the name: a 44px target, rather than 30px wide.
+	patchElementStyles(
+		'umb-workspace-entity-action-menu',
+		css`
+			@media ${narrow} {
+				:host {
+					margin-left: 0;
+					margin-right: var(--uui-size-space-2);
+				}
+				umb-entity-actions-dropdown {
+					height: auto;
+					min-width: 44px;
+					--uui-button-height: 44px;
+				}
+			}
+		`,
+	);
+	// The segmented control's segments share its width.
+	patchElementStyles(
+		'uui-tab-group',
+		css`
+			@media ${narrow} {
+				:host([slot='navigation']) #main {
+					flex: 1;
+					min-width: 0;
+				}
+				:host([slot='navigation']) #grid {
+					flex: 1;
+					min-height: 0;
+				}
+			}
+		`,
+	);
 
-	// Tabs: core's 70px minimum is for labelled tabs; icon-only view tabs need 48px (see above).
+	// Tabs: core's 70px minimum is for tall, labelled desktop tabs.
 	patchElementStyles(
 		'uui-tab',
 		css`
 			@media ${narrow} {
 				#button {
 					min-width: 48px;
+					min-height: 0;
 				}
 			}
 		`,
@@ -541,7 +615,7 @@ export function patchCoreStyles() {
 		'umb-body-layout',
 		css`
 			@media ${narrow} {
-				/* The view tabs drop to a row of their own when they'd leave the name under 200px. */
+				/* The views (a segmented control, see umb-workspace-editor) take a row of their own under the name. */
 				#header {
 					flex-wrap: wrap;
 					height: auto;
@@ -553,17 +627,18 @@ export function patchCoreStyles() {
 					height: var(--umb-header-layout-height);
 				}
 				#navigation-slot {
-					height: 48px;
+					flex: 1 1 100%;
+					height: auto;
+					box-sizing: border-box;
+					padding: 0 var(--uui-size-space-4) var(--uui-size-space-3);
 				}
 				:host([header-fit-height]) #header {
 					min-height: 0;
 				}
-				:host([header-fit-height]) #header-slot,
-				:host([header-fit-height]) #navigation-slot {
+				:host([header-fit-height]) #header-slot {
 					height: auto;
 				}
-				#header-slot + #action-menu-slot,
-				#navigation-slot {
+				#header-slot + #action-menu-slot {
 					max-height: var(--umb-header-layout-height);
 				}
 				#headline {

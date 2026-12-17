@@ -178,16 +178,36 @@ test("a document's footer buttons fit on one row", async ({ page }) => {
 test.describe('on a 360px phone', () => {
 	test.use({ viewport: { width: 360, height: 780 } });
 
-	test("an editor's view tabs share the name's row", async ({ page }) => {
+	test("an editor's name fills its row, with views as a segmented control below", async ({ page }) => {
 		await open(page, `section/content/workspace/document/edit/${FEATURES}`);
-		const name = page.locator('#name-input input').first();
+		const name = page.locator('#name-input').first();
 		await expect(name).toBeVisible();
-		const tab = page.locator("umb-workspace-editor uui-tab-group[slot='navigation'] uui-tab").first();
-		await expect(tab).toBeVisible();
 		const nameBox = (await name.boundingBox())!;
-		const tabBox = (await tab.boundingBox())!;
-		expect(tabBox.y).toBeLessThan(nameBox.y + nameBox.height);
-		expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(360);
+		const more = (await page.locator('umb-workspace-entity-action-menu').getByRole('button').first().boundingBox())!;
+		// A 44px text box taking the row's width, beside a 44px … target.
+		expect(nameBox.height).toBeGreaterThanOrEqual(44);
+		expect(nameBox.width).toBeGreaterThan(360 * 0.65);
+		expect(more.width).toBeGreaterThanOrEqual(44);
+		expect(more.height).toBeGreaterThanOrEqual(44);
+		expect(more.x + more.width).toBeLessThanOrEqual(360);
+
+		const views = page.locator("umb-workspace-editor uui-tab-group[slot='navigation'] uui-tab");
+		await expect(views.first()).toBeVisible();
+		const boxes = await Promise.all((await views.all()).map(async (v) => (await v.boundingBox())!));
+		for (const box of boxes) {
+			// Below the name, on one row, each segment labelled and shared out across the width.
+			expect(box.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height);
+			expect(Math.round(box.y)).toBe(Math.round(boxes[0].y));
+			expect(box.x + box.width).toBeLessThanOrEqual(360);
+			expect(box.width).toBeGreaterThan(100);
+		}
+		await expect(views.first()).toHaveText(/\S/);
+		// The selected segment is raised, with no underline.
+		const active = page.locator("umb-workspace-editor uui-tab-group[slot='navigation'] uui-tab[active]").first();
+		expect(await active.evaluate((t) => getComputedStyle(t).boxShadow)).not.toBe('none');
+		expect(
+			await active.evaluate((t) => getComputedStyle(t.shadowRoot!.querySelector('#button')!, '::before').backgroundColor),
+		).toBe('rgba(0, 0, 0, 0)');
 	});
 });
 
