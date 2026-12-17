@@ -122,7 +122,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			?data-active=${active}
 			aria-current=${active ? 'page' : 'false'}
 			@click=${() => this.#open(section)}>
-			<uui-icon name=${SECTION_ICONS[section.alias] ?? 'icon-folder'}></uui-icon>
+			<i class="pill"><uui-icon name=${SECTION_ICONS[section.alias] ?? 'icon-folder'}></uui-icon></i>
 			<span>${this.localize.string(section.meta.label || section.name)}</span>
 		</button>`;
 	}
@@ -142,7 +142,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 					class="tab"
 					?data-active=${moreActive || this._moreOpen}
 					@click=${() => (this._moreOpen = !this._moreOpen)}>
-					<uui-symbol-more aria-hidden="true"></uui-symbol-more>
+					<i class="pill"><uui-symbol-more aria-hidden="true"></uui-symbol-more></i>
 					<span>More</span>
 				</button>
 			</nav>
@@ -229,26 +229,47 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			}
 		}
 
+		/* As a phone's own tab bar: icon over label, anchored near the top, with a soft pill behind the
+		   current tab's icon rather than a marker on the bar's edge. */
 		.tab {
 			flex: 1 1 0;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			justify-content: center;
-			gap: 3px;
+			justify-content: flex-start;
+			gap: 2px;
 			min-width: 0;
+			padding: 6px 2px 0;
 			border: 0;
 			background: none;
-			color: rgba(255, 255, 255, 0.72);
+			color: rgba(255, 255, 255, 0.7);
 			font: inherit;
 			font-size: 11px;
-			font-weight: 700;
+			font-weight: 600;
+			letter-spacing: 0.01em;
 			cursor: pointer;
-			position: relative;
+			-webkit-tap-highlight-color: transparent;
+		}
+		@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
+			.tab {
+				justify-content: center;
+				padding-top: 0;
+			}
+		}
+		.pill {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 56px;
+			max-width: 100%;
+			height: 28px;
+			border-radius: 14px;
+			font-style: normal;
+			transition: background-color 120ms ease-out;
 		}
 		.tab uui-icon,
 		.tab uui-symbol-more {
-			font-size: 18px;
+			font-size: 20px;
 		}
 		/* The core "more" ellipsis, in the same box as the section icons (uui-icon is 1.125em square). */
 		.tab uui-symbol-more {
@@ -260,20 +281,16 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
+			line-height: 14px;
 		}
 		.tab[data-active] {
 			color: #fff;
 		}
-		.tab[data-active]::before {
-			content: '';
-			position: absolute;
-			top: 0;
-			left: 50%;
-			width: 32px;
-			transform: translateX(-50%);
-			height: 3px;
-			border-radius: 0 0 3px 3px;
-			background: var(--uui-color-current, #f5c1bc);
+		.tab[data-active] .pill {
+			background: rgba(255, 255, 255, 0.16);
+		}
+		.tab:active .pill {
+			background: rgba(255, 255, 255, 0.24);
 		}
 
 		#backdrop {

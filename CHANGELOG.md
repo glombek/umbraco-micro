@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The tab bar is spaced like a phone's.** Icons (20px) sit near the top with their labels just under them, rather than bunched in the middle, and the current section has a soft pill behind its icon instead of a marker on the bar's top edge.
 - **Editor headers look like a phone app's.** The name field fills the header's row and is 44px tall, beside a 44px …. The views (Content, Info, Overview, Search...) are a segmented control on a row of their own instead of icon-only tabs squeezed beside the name, with labels and no underline. Text boxes everywhere are 44px tall on phones.
 - **A block list's … is part of the block.** It sits inside the card at its right end, as a 44px target, instead of beside it, and the card fills the row, so names and descriptions get more room.
 - **The publish hang isn't only Umbraco 17's.** It happened locally on 19: after a rename, core's redirect insert waited 30 seconds for SQLite's lock and failed with "database is locked". All three test sites now turn off redirect URL tracking.

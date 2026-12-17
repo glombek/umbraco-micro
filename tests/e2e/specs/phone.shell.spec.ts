@@ -113,3 +113,28 @@ test('a workspace with nothing in its footer leaves no band above the tab bar', 
 	await open(page, `section/content/workspace/document/edit/${FEATURES}/invariant`);
 	await expect(page.getByRole('button', { name: 'Save and publish' }).first()).toBeInViewport();
 });
+
+test('the tab bar shows the current section with a pill behind its icon, icons over labels', async ({ page }) => {
+	await open(page, 'section/content');
+	const bar = page.locator('umb-micro-tab-bar nav');
+	const tabs = bar.locator('button.tab');
+	await expect(tabs.first()).toBeVisible();
+	const barBox = (await bar.boundingBox())!;
+	const pillBackground = (i: number) =>
+		tabs.nth(i).locator('.pill').evaluate((el) => getComputedStyle(el).backgroundColor);
+	// Content is current; the others have no pill.
+	expect(await pillBackground(0)).not.toBe('rgba(0, 0, 0, 0)');
+	expect(await pillBackground(1)).toBe('rgba(0, 0, 0, 0)');
+	for (const tab of await tabs.all()) {
+		const box = (await tab.boundingBox())!;
+		expect(box.width).toBeGreaterThanOrEqual(44);
+		expect(box.height).toBeGreaterThanOrEqual(44);
+		const pill = (await tab.locator('.pill').boundingBox())!;
+		const label = (await tab.locator('span').boundingBox())!;
+		// The icon sits near the top of the bar, its label just under it, with room left below.
+		expect(pill.y - barBox.y).toBeLessThanOrEqual(8);
+		expect(label.y).toBeGreaterThanOrEqual(pill.y + pill.height);
+		expect(label.y - (pill.y + pill.height)).toBeLessThanOrEqual(4);
+		expect(barBox.y + barBox.height - (label.y + label.height)).toBeGreaterThanOrEqual(2);
+	}
+});
