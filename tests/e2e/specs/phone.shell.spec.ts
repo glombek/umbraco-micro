@@ -43,7 +43,13 @@ test('back reaches the Media tree although the section root redirects to its col
 
 test('More lists every section and switches to it', async ({ page }) => {
 	await open(page, 'section/content');
-	await page.locator('umb-micro-tab-bar button.tab').last().click();
+	const more = page.locator('umb-micro-tab-bar button.tab').last();
+	// An ellipsis, sized like the section icons, rather than a glyph that reads as a package.
+	await expect(more.locator('uui-symbol-more')).toBeVisible();
+	const moreIcon = await more.locator('uui-symbol-more').boundingBox();
+	const tabIcon = await page.locator('umb-micro-tab-bar button.tab uui-icon').first().boundingBox();
+	expect(Math.round(moreIcon!.height)).toBe(Math.round(tabIcon!.height));
+	await more.click();
 	const sheet = page.locator('umb-micro-tab-bar #sheet');
 	await expect(sheet).toBeVisible();
 	await sheet.getByRole('button', { name: 'Settings', exact: true }).click();

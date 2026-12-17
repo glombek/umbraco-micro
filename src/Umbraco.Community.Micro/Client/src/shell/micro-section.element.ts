@@ -264,6 +264,9 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 				width: 100%;
 				border-right: 0;
 				--umb-section-sidebar-width: 100%;
+				/* Read by the patched tree rows (core-patches): a line between rows, icons lined up with the headings. */
+				--micro-row-divider: 1px solid var(--uui-color-divider, #f0f0f0);
+				--micro-row-inset: var(--uui-size-space-5);
 			}
 
 			#micro[data-rail] #navigator {
@@ -314,7 +317,6 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 				border-left: 1px solid var(--uui-color-border);
 				background: var(--uui-color-background);
 				color: var(--uui-color-interactive);
-				box-shadow: -2px 0 6px rgba(0, 0, 0, 0.06);
 				cursor: pointer;
 				padding: 0;
 				z-index: 11;

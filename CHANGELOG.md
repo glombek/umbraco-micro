@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Tidier phone shell, closer to the design mockups.** The More tab shows an ellipsis (core's "more" symbol) sized like the other tab icons, instead of a µ that read as the Packages icon. The More sheet is headed "More", has a line between sections and highlights the open section across its full width.
+- Navigator menu headings (Structure, Templating, Content...) are small uppercase labels instead of 70px-tall headers, lined up with the rows' icons, and tree rows in the navigator have a line between them. The vertical lines beside expand chevrons, in the navigator and the drill-down, are gone, and so is the shadow on the rail back to the open editor.
+- The drill-down's title is heavier and lines up with its … and + actions.
 - Footer buttons wrap together, so a document opened in a modal takes two footer rows instead of three (Close no longer gets a row of its own), and a document's footer fits one row at 360px. Save and preview and Close get the smaller padding too.
 - Document cards in collection views are as tall as their content instead of 180px, so about twice as many fit on screen.
 - Publishing and reference dialogs keep a 12px margin from the screen's edges.

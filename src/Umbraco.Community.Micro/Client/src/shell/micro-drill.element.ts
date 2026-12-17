@@ -291,14 +291,15 @@ export class UmbMicroDrillElement extends UmbLitElement {
 		#title {
 			display: flex;
 			align-items: center;
-			padding-right: var(--uui-size-space-3);
+			padding: 0 var(--uui-size-space-3) var(--uui-size-space-3) 0;
 		}
 		#title .open {
-			padding-top: 0;
+			padding-block: 0;
 		}
 		h2 {
 			margin: 0;
 			font-size: 18px;
+			font-weight: 900;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
@@ -363,7 +364,6 @@ export class UmbMicroDrillElement extends UmbLitElement {
 			align-items: center;
 			justify-content: center;
 			border: 0;
-			border-left: 1px solid var(--uui-color-divider, #f0f0f0);
 			background: none;
 			color: var(--uui-color-interactive);
 			cursor: pointer;

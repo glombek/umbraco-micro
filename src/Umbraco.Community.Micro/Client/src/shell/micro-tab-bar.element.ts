@@ -142,7 +142,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 					class="tab"
 					?data-active=${moreActive || this._moreOpen}
 					@click=${() => (this._moreOpen = !this._moreOpen)}>
-					<span class="mu" aria-hidden="true">µ</span>
+					<uui-symbol-more aria-hidden="true"></uui-symbol-more>
 					<span>More</span>
 				</button>
 			</nav>
@@ -155,7 +155,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			<div id="backdrop" @click=${() => (this._moreOpen = false)}></div>
 			<div id="sheet" role="dialog" aria-label="More">
 				<div id="apps">
-					<span class="mu" aria-hidden="true">µ</span>
+					<h2>More</h2>
 					<umb-extension-slot type="headerApp"></umb-extension-slot>
 				</div>
 				<ul>
@@ -220,7 +220,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			height: var(--micro-tab-bar-height, 56px);
 		}
 		@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
-			.tab span:not(.mu) {
+			.tab span {
 				display: none;
 			}
 		}
@@ -242,8 +242,14 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			cursor: pointer;
 			position: relative;
 		}
-		.tab uui-icon {
+		.tab uui-icon,
+		.tab uui-symbol-more {
 			font-size: 18px;
+		}
+		/* The core "more" ellipsis, in the same box as the section icons (uui-icon is 1.125em square). */
+		.tab uui-symbol-more {
+			width: 1.125em;
+			height: 1.125em;
 		}
 		.tab span {
 			max-width: 100%;
@@ -258,18 +264,12 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			content: '';
 			position: absolute;
 			top: 0;
-			left: 25%;
-			right: 25%;
+			left: 50%;
+			width: 32px;
+			transform: translateX(-50%);
 			height: 3px;
 			border-radius: 0 0 3px 3px;
 			background: var(--uui-color-current, #f5c1bc);
-		}
-
-		.mu {
-			font-size: 19px;
-			line-height: 18px;
-			font-weight: 700;
-			font-family: Georgia, 'Times New Roman', serif;
 		}
 
 		#backdrop {
@@ -300,6 +300,11 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			color: #fff;
 			border-radius: 12px 12px 0 0;
 		}
+		#apps h2 {
+			margin: 0;
+			font-size: 16px;
+			font-weight: 700;
+		}
 		#apps umb-extension-slot {
 			display: flex;
 			align-items: center;
@@ -315,6 +320,12 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 		li {
 			display: flex;
 			align-items: stretch;
+		}
+		li + li {
+			border-top: 1px solid var(--uui-color-divider, #f0f0f0);
+		}
+		li[data-active] {
+			background: var(--uui-color-surface-alt);
 		}
 		li .pin {
 			flex: 0 0 52px;
@@ -349,7 +360,6 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 		li button[data-active] {
 			color: var(--uui-color-interactive-emphasis);
 			font-weight: 700;
-			background: var(--uui-color-surface-alt);
 		}
 		li uui-icon {
 			font-size: 18px;

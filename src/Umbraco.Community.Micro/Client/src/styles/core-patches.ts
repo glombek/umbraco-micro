@@ -46,12 +46,13 @@ export function patchCoreStyles() {
 			@media ${narrow} {
 				#menu-item {
 					grid-template-columns: 1fr auto 48px;
+					border-bottom: var(--micro-row-divider, none);
 				}
 				#label-button {
 					grid-column: 1;
 					grid-row: 1;
 					min-height: 48px;
-					padding-inline-start: var(--uui-size-space-4);
+					padding-inline-start: var(--micro-row-inset, var(--uui-size-space-4));
 				}
 				#actions-container {
 					grid-column: 2;
@@ -62,7 +63,6 @@ export function patchCoreStyles() {
 					grid-row: 1;
 					justify-content: center;
 					padding: 0;
-					border-inline-start: 1px solid var(--uui-color-divider);
 				}
 				#caret-button uui-symbol-expand {
 					transform: none;
@@ -80,6 +80,32 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+
+	// Sidebar menu headings (Structure, Templating, Content...): core gives each the header's 70px
+	// height. On a phone they're small labels over their rows, lined up with the rows' icons.
+	const menuHeading = css`
+		@media ${narrow} {
+			h3 {
+				height: auto;
+				min-height: 0;
+				padding: var(--uui-size-space-5) var(--uui-size-space-5) var(--uui-size-space-2);
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				color: var(--uui-color-text-alt);
+			}
+			#header {
+				padding: var(--uui-size-space-3) var(--uui-size-space-3) 0 0;
+			}
+			#header h3 {
+				padding-block: 0;
+			}
+		}
+	`;
+	for (const tag of ['umb-section-sidebar-menu', 'umb-section-sidebar-menu-with-entity-actions']) {
+		patchElementStyles(tag, menuHeading);
+	}
 
 	// Publishing and reference dialogs set a desktop min-width (460-600px) on themselves. Without it they
 	// keep a margin from the screen's edges, so they still read as dialogs on the narrowest phones.
