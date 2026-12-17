@@ -1,9 +1,9 @@
-import { css, customElement, html, nothing, repeat, state } from '@umbraco-cms/backoffice/external/lit';
+import { css, customElement, html, nothing, repeat, state, unsafeCSS } from '@umbraco-cms/backoffice/external/lit';
 import { UmbLitElement } from '@umbraco-cms/backoffice/lit-element';
 import { UmbExtensionsManifestInitializer } from '@umbraco-cms/backoffice/extension-api';
 import { umbExtensionsRegistry } from '@umbraco-cms/backoffice/extension-registry';
 import type { ManifestSection } from '@umbraco-cms/backoffice/section';
-import { onRouteChange } from '../narrow.js';
+import { MICRO_WIDE_QUERY, onRouteChange } from '../narrow.js';
 
 /** Sections have no icon in their manifest, so the tab bar picks one by alias. */
 const SECTION_ICONS: Record<string, string> = {
@@ -142,6 +142,12 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 			background: var(--umb-header-background-color, #1b264f);
 			padding-bottom: env(safe-area-inset-bottom, 0px);
 			font-family: inherit;
+		}
+
+		@media ${unsafeCSS(MICRO_WIDE_QUERY)} {
+			:host {
+				display: none;
+			}
 		}
 
 		nav {

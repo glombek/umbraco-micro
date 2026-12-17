@@ -15,11 +15,6 @@ const backofficeStyles = css`
 			height: calc(100% - ${MICRO_TAB_BAR_HEIGHT}px - env(safe-area-inset-bottom, 0px));
 		}
 	}
-	@media not ${unsafeCSS(MICRO_NARROW_QUERY)} {
-		umb-micro-tab-bar {
-			display: none;
-		}
-	}
 `;
 
 /** Core gives <umb-app> min-width: 920px, so phones lay the page out at 920px and zoom out. */

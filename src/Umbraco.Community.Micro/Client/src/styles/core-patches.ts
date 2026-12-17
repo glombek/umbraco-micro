@@ -106,4 +106,41 @@ export function patchCoreStyles() {
 	]) {
 		patchElementStyles(tag, splitView);
 	}
+
+	// Log Viewer overview: one column, with the counts (errors, levels) first.
+	patchElementStyles(
+		'umb-log-viewer-overview-view',
+		css`
+			@media ${narrow} {
+				:host {
+					margin: var(--uui-size-space-4);
+				}
+				#logviewer-layout {
+					grid-template-columns: minmax(0, 1fr);
+					grid-template-areas:
+						'info'
+						'saved-searches'
+						'common-messages';
+				}
+				#info {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+		`,
+	);
+
+	// Search > index detail: one column (search, then the stats box that core puts on the right).
+	patchElementStyles(
+		'umb-search-details-view',
+		css`
+			@media ${narrow} {
+				:host {
+					padding: var(--uui-size-space-4);
+				}
+				.container {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+		`,
+	);
 }

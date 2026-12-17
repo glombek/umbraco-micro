@@ -41,3 +41,6 @@ export function deepQueryAll<T extends Element>(selector: string, root: ParentNo
 	});
 	return out;
 }
+
+/** The complement of MICRO_NARROW_QUERY: core's layout. */
+export const MICRO_WIDE_QUERY = '(min-width: 800px)';
