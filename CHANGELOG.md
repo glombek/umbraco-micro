@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Block actions behind a … button.** On phones, a block list row shows one … button instead of its row of actions. The button opens them as a menu above the tab bar, built from the actions the block actually has, so other packages' block actions appear too. Cards take nearly the full row.
+- **Move blocks without dragging.** In a block list's sort mode (Sort mode, in the property's … actions), each row on a phone has up and down buttons. They reorder the blocks as a drag does.
 - **Sort children without dragging.** On phones, each row in Sort children has up and down buttons in place of the drag grip, and shows its date as one small line, so a row takes half the height. The dialog saves the order as it does after a drag.
 - **CI.** A GitHub Actions workflow builds and packs the package, and runs the e2e suite against the Umbraco 17, 18 and 19 test sites.
 - **The tab bar steps aside while you type.** On a touch screen, tapping into a text field hides the tab bar, so the editor gets that height back above the keyboard; it returns when the field loses focus. A field that focuses itself as a page loads doesn't count, since no keyboard opens for it.

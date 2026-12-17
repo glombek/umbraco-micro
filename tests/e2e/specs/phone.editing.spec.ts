@@ -131,7 +131,7 @@ test("picked items show Remove without hovering", async ({ page }) => {
     .toBe("1");
 });
 
-test("block cards line up beside their actions, inside the property", async ({
+test("block cards line up beside their … button, inside the property", async ({
   page,
 }) => {
   await open(page, `section/content/workspace/document/edit/${FEATURES}`);
@@ -145,7 +145,7 @@ test("block cards line up beside their actions, inside the property", async ({
         .querySelector("umb-ref-list-block")!
         .getBoundingClientRect();
       const actions = el
-        .shadowRoot!.querySelector("umb-block-action-list")!
+        .shadowRoot!.querySelector("#micro-block-more")!
         .getBoundingClientRect();
       return {
         cardRight: Math.round(card.right),
