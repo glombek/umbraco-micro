@@ -171,6 +171,13 @@ export function patchCoreStyles() {
 		'uui-ref-node-member',
 		'uui-ref-node-package',
 		'uui-ref-node-user',
+		// Core's own refs built on uui-ref-node.
+		'umb-ref-data-type',
+		'umb-ref-item',
+		'umb-ref-manifest',
+		'umb-ref-property-editor-ui',
+		'umb-ref-section',
+		'umb-user-group-ref',
 	]) {
 		patchElementStyles(tag, showRefActions);
 	}
