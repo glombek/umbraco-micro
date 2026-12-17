@@ -32,3 +32,12 @@ export function deepQuery<T extends Element>(selector: string, root: ParentNode 
 	}
 	return null;
 }
+
+/** Every element matching the selector, searching through open shadow roots. */
+export function deepQueryAll<T extends Element>(selector: string, root: ParentNode = document, out: Array<T> = []): Array<T> {
+	root.querySelectorAll<T>(selector).forEach((el) => out.push(el));
+	root.querySelectorAll('*').forEach((el) => {
+		if (el.shadowRoot) deepQueryAll(selector, el.shadowRoot, out);
+	});
+	return out;
+}
