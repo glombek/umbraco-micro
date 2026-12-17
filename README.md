@@ -79,7 +79,7 @@ The suite logs in, then checks the phone layout at 390×844 and that desktop at 
 This is a few hours' work, so expect rough edges:
 
 - **The top level is still core's tree.** The drill-down starts at the first chevron you tap. The section's top level is core's sidebar with taller rows, and opening an item there expands the tree inline to show where you are. Pickers inside modals still expand inline too, with the larger chevron.
-- **Drill-down rows show less than tree rows.** Rows don't show draft, unpublished or protected states, and only the open item is highlighted, not its ancestors.
+- **Drill-down rows show less than tree rows.** Unpublished documents are dimmed and protected ones show a lock, but other tree item flags (pending changes, scheduled publishing) aren't shown, and only the open item is highlighted, not its ancestors.
 - **It depends on core internals.** The header, `umb-app`'s min-width and the editor fixes reach into core's shadow DOM markup, and the log viewer context is found by its token's alias, because the token isn't exported. A minor Umbraco release could break any of these. Every selector is narrow-only, so a break degrades to core's layout rather than to a broken desktop.
 - **Footers can take three lines.** In a modal, Close, Save and preview, Save, and Save and publish wrap onto up to three rows.
 - **Wide tables stay tables.** Tables inside editors, such as index search results, squeeze or scroll sideways rather than becoming lists.

@@ -33,11 +33,18 @@ export function treeItemName(item: any): string {
 export function treeItemIcon(item: any): string {
 	return (
 		item?.icon ||
+		item?.contentType?.icon ||
 		item?.documentType?.icon ||
 		item?.mediaType?.icon ||
 		item?.memberType?.icon ||
 		(item?.isFolder ? 'icon-folder' : 'icon-document')
 	);
+}
+
+/** A document with no published variant, shown dimmed as core's tree does. */
+function isDraft(item: any): boolean {
+	const variants: Array<any> = item?.variants ?? [];
+	return variants.length > 0 && variants.every((v) => v.state === 'Draft' || v.state === 'NotCreated');
 }
 
 export class MicroDrillEvent extends Event {
@@ -186,10 +193,16 @@ export class UmbMicroDrillElement extends UmbLitElement {
 	#renderItem(item: any) {
 		const name = treeItemName(item);
 		const disabled = item.noAccess === true;
-		return html`<li ?data-disabled=${disabled} ?data-active=${this.#isActive(item.entityType, item.unique)}>
+		return html`<li
+			?data-disabled=${disabled}
+			?data-draft=${isDraft(item)}
+			?data-active=${this.#isActive(item.entityType, item.unique)}>
 			<button type="button" class="open" ?disabled=${disabled} @click=${() => this.#open(item.entityType, item.unique)}>
 				<umb-icon name=${treeItemIcon(item)}></umb-icon>
 				<span class="name">${name}</span>
+				${item.isProtected
+					? html`<uui-icon class="flag" name="icon-lock" title="Public access restricted"></uui-icon>`
+					: nothing}
 			</button>
 			<umb-entity-actions-table-column-view
 				.value=${{ entityType: item.entityType, unique: item.unique, name }}></umb-entity-actions-table-column-view>
@@ -286,6 +299,15 @@ export class UmbMicroDrillElement extends UmbLitElement {
 		.open umb-icon {
 			flex: 0 0 auto;
 			font-size: 18px;
+		}
+		li[data-draft] .name,
+		li[data-draft] umb-icon {
+			opacity: 0.6;
+		}
+		.flag {
+			flex: none;
+			font-size: 12px;
+			color: var(--uui-color-text-alt);
 		}
 		.name {
 			overflow: hidden;
