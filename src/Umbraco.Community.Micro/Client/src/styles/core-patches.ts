@@ -81,12 +81,13 @@ export function patchCoreStyles() {
 		`,
 	);
 
-	// Publishing and reference dialogs set a desktop min-width (460-600px) on themselves.
+	// Publishing and reference dialogs set a desktop min-width (460-600px) on themselves. Without it they
+	// keep a margin from the screen's edges, so they still read as dialogs on the narrowest phones.
 	const fitDialog = css`
 		@media ${narrow} {
 			:host {
 				min-width: 0 !important;
-				max-width: 100%;
+				max-width: calc(100vw - 2 * var(--uui-size-space-4));
 			}
 		}
 	`;

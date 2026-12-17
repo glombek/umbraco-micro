@@ -60,6 +60,8 @@ test("global search's types are one row that scrolls", async ({ page }) => {
 	const tops = await types.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
 	expect(tops.length).toBeGreaterThan(3);
 	expect(new Set(tops).size).toBe(1);
+	// The sheet spans the screen, so the first type isn't clipped at the left edge.
+	expect((await types.first().boundingBox())!.x).toBeGreaterThanOrEqual(8);
 });
 
 test('can be added to the home screen as an app', async ({ page }) => {
