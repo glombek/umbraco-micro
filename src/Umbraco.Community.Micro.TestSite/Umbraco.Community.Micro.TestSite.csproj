@@ -46,6 +46,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Content the e2e tests need, shared by the test sites. -->
+    <Compile Include="..\TestSiteContent\*.cs" Link="TestSiteContent\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Umbraco.Community.Micro\Umbraco.Community.Micro.csproj" />
   </ItemGroup>
 

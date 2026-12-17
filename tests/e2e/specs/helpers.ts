@@ -35,6 +35,8 @@ export function modalEdges(page: Page) {
 /** Clean starter kit content used by the tests. */
 export const HOME = 'dcf18a51-6919-4cf8-89d1-36b94ce4d963';
 export const FEATURES = 'a2807f32-ecd8-4110-9167-7dafeecd15c9';
+/** The test sites' own page with a block grid, a single block and a rich text editor with blocks (src/TestSiteContent). */
+export const BLOCKS = '4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d06';
 
 /** The Umbraco major version of the site under test (MICRO_UMBRACO, default 19). */
 export const UMBRACO = Number(process.env.MICRO_UMBRACO ?? 19);
