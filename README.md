@@ -93,6 +93,7 @@ This is a few hours' work, so expect rough edges:
 - **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
+- **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
 - **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
 
 ## Changes

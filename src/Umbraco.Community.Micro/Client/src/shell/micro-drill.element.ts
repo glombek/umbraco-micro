@@ -53,6 +53,14 @@ export class MicroDrillEvent extends Event {
 	}
 }
 
+// Action events that mean a level's children may have changed.
+const RELOAD_EVENTS = [
+	'request-reload-children-of-entity',
+	'request-reload-structure-for-entity',
+	'entity-deleted',
+	'entity-updated',
+];
+
 /**
  * One level of the phone navigator's drill-down: the children of a tree item as a list with big rows.
  * Tap a row to open it, tap its chevron to drill into its children, or use ⋯ for its actions. Rows
@@ -77,12 +85,26 @@ export class UmbMicroDrillElement extends UmbLitElement {
 		super();
 		// Reload after create, delete, move, sort... anywhere in the backoffice.
 		this.consumeContext(UMB_ACTION_EVENT_CONTEXT, (context) => {
-			const reload = () => this.#load(true);
-			context?.addEventListener('request-reload-children-of-entity', reload);
-			context?.addEventListener('request-reload-structure-for-entity', reload);
-			context?.addEventListener('entity-deleted', reload);
-			context?.addEventListener('entity-updated', reload);
+			this.#unlisten();
+			this.#actionEvents = context ?? undefined;
+			this.#listen();
 		});
+	}
+
+	#actionEvents?: EventTarget;
+	#listening = false;
+	#reload = () => this.#load(true);
+
+	#listen() {
+		if (this.#listening || !this.#actionEvents || !this.isConnected) return;
+		for (const type of RELOAD_EVENTS) this.#actionEvents.addEventListener(type, this.#reload);
+		this.#listening = true;
+	}
+
+	#unlisten() {
+		if (!this.#listening || !this.#actionEvents) return;
+		for (const type of RELOAD_EVENTS) this.#actionEvents.removeEventListener(type, this.#reload);
+		this.#listening = false;
 	}
 
 	protected override updated(changed: Map<PropertyKey, unknown>): void {
@@ -130,11 +152,13 @@ export class UmbMicroDrillElement extends UmbLitElement {
 	override connectedCallback() {
 		super.connectedCallback();
 		this.#stopRoute = onRouteChange(() => (this._path = window.location.pathname));
+		this.#listen();
 	}
 
 	override disconnectedCallback() {
 		super.disconnectedCallback();
 		this.#stopRoute?.();
+		this.#unlisten();
 	}
 
 	#isActive(entityType: string, unique: string | null) {
