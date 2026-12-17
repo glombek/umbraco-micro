@@ -70,13 +70,26 @@ test("Umbraco 17 and 18 Examine search results are cards", async ({ page }) => {
   await open(page, "section/settings/dashboard/examine-management");
   await page.getByText("ExternalIndex", { exact: true }).click();
   const searcher = page.locator("umb-dashboard-examine-searcher");
-  await searcher.locator("uui-input input").fill("home");
-  await searcher.getByRole("button", { name: "Search" }).click();
+  const search = async () => {
+    await searcher.locator("uui-input input").fill("home");
+    await searcher.getByRole("button", { name: "Search" }).click();
+  };
   const name = searcher
     .locator("uui-table-row")
     .first()
     .locator("uui-table-cell")
     .nth(2);
+  await search();
+  // Straight after a fresh install (as in CI) the index doesn't have the starter kit's pages yet: rebuild it.
+  if (!(await name.isVisible({ timeout: 3000 }).catch(() => false))) {
+    await page.getByRole("button", { name: "Rebuild index" }).click();
+    const confirm = page.locator("umb-confirm-modal, uui-dialog").getByRole("button", { name: /Rebuild|Confirm|OK/ });
+    if (await confirm.first().isVisible({ timeout: 2000 }).catch(() => false)) await confirm.first().click();
+    await expect(async () => {
+      await search();
+      await expect(name).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 45_000 });
+  }
   await expect(name).toBeVisible();
   await expect(searcher.locator("uui-table-head")).toBeHidden();
   const box = (await name.boundingBox())!;
