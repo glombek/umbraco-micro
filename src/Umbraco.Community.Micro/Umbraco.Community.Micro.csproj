@@ -15,6 +15,7 @@
     <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
     <Version>0.1.0-alpha</Version>
     <PackageIcon>icon.png</PackageIcon>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/glombot/umbraco-micro</RepositoryUrl>
   </PropertyGroup>
