@@ -51,15 +51,40 @@ public class MicroTestContent(
 			await Task.Delay(1000, stoppingToken);
 		}
 
-		try
+		// The starter kit's migration can still be refreshing caches when the runtime reaches Run, and a
+		// save then can fail in core's cache refresher after the page is stored. Try again a few times,
+		// finishing a page that was saved but not published.
+		for (int attempt = 1; ; attempt++)
 		{
-			if (contentService.GetById(PageKey) is not null) return;
-			await CreateAsync();
-			logger.LogInformation("Created the Micro test page with block grid, single block and rich text blocks");
-		}
-		catch (Exception exception)
-		{
-			logger.LogError(exception, "Couldn't create the Micro test page");
+			try
+			{
+				IContent? existing = contentService.GetById(PageKey);
+				if (existing is null)
+				{
+					await CreateAsync();
+				}
+				else if (!existing.Published)
+				{
+					contentService.Publish(existing, ["*"]);
+				}
+				else
+				{
+					return;
+				}
+
+				logger.LogInformation("Created the Micro test page with block grid, single block and rich text blocks");
+				return;
+			}
+			catch (Exception exception) when (attempt < 5)
+			{
+				logger.LogWarning(exception, "Couldn't create the Micro test page (attempt {Attempt}); trying again", attempt);
+				await Task.Delay(5000, stoppingToken);
+			}
+			catch (Exception exception)
+			{
+				logger.LogError(exception, "Couldn't create the Micro test page");
+				return;
+			}
 		}
 	}
 
