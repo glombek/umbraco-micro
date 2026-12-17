@@ -102,3 +102,18 @@ test("the template editor runs edge to edge, without a minimap", async ({
     .boundingBox();
   expect(Math.round(box!.width)).toBe(page.viewportSize()!.width);
 });
+
+test("a user group's header fits, with its actions on screen", async ({ page }) => {
+	await open(page, 'section/user-management');
+	await page.getByText('User Groups', { exact: true }).first().click();
+	await page.getByText('Editors', { exact: true }).first().click();
+	await expect(page).toHaveURL(/user-group\/edit\//);
+	const name = page.locator('umb-user-group-workspace-editor div#editors');
+	await expect(name).toBeVisible();
+	const width = page.viewportSize()!.width;
+	expect((await name.boundingBox())!.x + (await name.boundingBox())!.width).toBeLessThanOrEqual(width);
+	const actions = page.locator('umb-workspace-entity-action-menu').first();
+	await expect(actions).toBeVisible();
+	const box = (await actions.boundingBox())!;
+	expect(box.x + box.width).toBeLessThanOrEqual(width);
+});

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The user group editor's header fits a phone: a smaller icon button, and name fields that shrink, so its … menu stays on screen.
 - Global search's types are one row that scrolls sideways on phones, instead of four rows above the results.
 - Properties have half core's space between them on phones, so more of a page fits on screen.
 - Footer buttons have half core's side padding on phones, so a document's Save and preview, Save, and Save and publish fit on one row.

@@ -288,6 +288,27 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// User group header: a smaller icon button, and name fields that shrink instead of pushing the
+	// actions off screen.
+	patchElementStyles(
+		'umb-user-group-workspace-editor',
+		css`
+			@media ${narrow} {
+				#header,
+				#editors,
+				#name {
+					min-width: 0;
+				}
+				#icon {
+					height: 44px;
+					width: 44px;
+					font-size: var(--uui-size-6);
+					flex: none;
+				}
+			}
+		`,
+	);
+
 	// Info and details views lay out as content plus a 350px column; on a phone, one column.
 	const singleColumn = css`
 		@media ${narrow} {
