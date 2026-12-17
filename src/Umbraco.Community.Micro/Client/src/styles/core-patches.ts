@@ -376,6 +376,9 @@ export function patchCoreStyles() {
 				}
 				#headline {
 					margin: 0 var(--uui-size-space-4);
+					/* Keep the header's height when the tabs wrap below a headline. */
+					flex: 1 1 auto;
+					line-height: var(--umb-header-layout-height);
 				}
 				#main:not([style]) {
 					padding: var(--uui-size-space-4);
