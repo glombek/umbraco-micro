@@ -638,4 +638,16 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// The media upload field (a media item's file) is at least 400px wide.
+	patchElementStyles(
+		'umb-input-upload-field',
+		css`
+			@media ${narrow} {
+				#wrapper {
+					min-width: 0;
+					width: 100%;
+				}
+			}
+		`,
+	);
 }

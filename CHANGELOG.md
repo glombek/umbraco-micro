@@ -9,6 +9,7 @@
 - On touch screens, tree rows in the navigator always show their … and + actions. Core only shows them on hover, or once the item is open.
 - The rollback dialog stacks its versions above the selected version, with each value under its alias.
 - Redirect URL management shows a card per redirect.
+- A media item's file field no longer runs off screen; core gives it a 400px minimum width.
 - Drill-down levels stop listening for tree changes once they close.
 
 ## 0.2.0-alpha
