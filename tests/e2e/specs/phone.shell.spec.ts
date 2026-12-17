@@ -66,13 +66,16 @@ test('sections pinned in More get tabs, and stay pinned', async ({ page }) => {
 	await page.evaluate(() => localStorage.removeItem('umbraco-micro:pinned-sections'));
 	const tabs = page.locator('umb-micro-tab-bar nav .tab');
 	await page.locator('umb-micro-tab-bar').getByText('More').click();
-	await page.getByRole('button', { name: 'Pin Settings to the tab bar' }).click();
+	// The first three sections have tabs; pin the fourth (Settings on 18 and 19, Packages on 17).
+	const pin = page.getByRole('button', { name: /^Pin .* to the tab bar$/ });
+	const fourth = (await pin.first().getAttribute('aria-label'))!.replace(/^Pin (.*) to the tab bar$/, '$1');
+	await pin.first().click();
 	await expect(tabs).toHaveCount(5);
-	await expect(tabs.nth(3)).toContainText('Settings');
+	await expect(tabs.nth(3)).toContainText(fourth);
 	// Four pins is the most; the rest can't be pinned until one is unpinned.
-	await expect(page.getByRole('button', { name: 'Pin Users to the tab bar' })).toBeDisabled();
+	await expect(pin.first()).toBeDisabled();
 	await page.getByRole('button', { name: 'Unpin Media from the tab bar' }).click();
-	await expect(page.getByRole('button', { name: 'Pin Users to the tab bar' })).toBeEnabled();
+	await expect(pin.first()).toBeEnabled();
 
 	await page.reload();
 	await page.waitForLoadState('networkidle');

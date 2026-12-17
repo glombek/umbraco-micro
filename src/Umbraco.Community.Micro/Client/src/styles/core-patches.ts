@@ -567,7 +567,7 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
-	// Umbraco 18's Examine Management dashboard (19 replaces it with the Search workspace): search
+	// Umbraco 17 and 18's Examine Management dashboard (19 replaces it with the Search workspace): search
 	// results as one card per result, the name first, then score and id, with the fields on the right.
 	// Columns added with the + button would be cells 5 and on, so on a phone the + is hidden.
 	patchElementStyles(

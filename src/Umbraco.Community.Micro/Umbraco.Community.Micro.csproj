@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <!-- Umbraco 18 runs on .NET 10, Umbraco 19 on .NET 11. -->
+    <!-- Umbraco 17 and 18 run on .NET 10, Umbraco 19 on .NET 11. -->
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -28,7 +28,7 @@
 
   <!-- Client-only package: the references pin the supported Umbraco versions. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Umbraco.Cms.Core" Version="[18.0.0, 19.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Core" Version="[17.0.0, 19.0.0)" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Umbraco.Cms.Core" Version="[19.0.0, 20.0.0)" />

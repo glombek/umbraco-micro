@@ -40,8 +40,8 @@ test('tables become cards with each value under its column name', async ({ page 
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('Umbraco 18 Examine search results are cards', async ({ page }) => {
-	test.skip(UMBRACO !== 18, 'Examine Management is the Search dashboard on Umbraco 18');
+test('Umbraco 17 and 18 Examine search results are cards', async ({ page }) => {
+	test.skip(UMBRACO >= 19, 'Examine Management is the Search dashboard before Umbraco 19');
 	await open(page, 'section/settings/dashboard/examine-management');
 	await page.getByText('ExternalIndex', { exact: true }).click();
 	const searcher = page.locator('umb-dashboard-examine-searcher');
