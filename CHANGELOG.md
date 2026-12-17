@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Properties have half core's space between them on phones, so more of a page fits on screen.
 - Footer buttons have half core's side padding on phones, so a document's Save and preview, Save, and Save and publish fit on one row.
 - Block list cards no longer run under their actions, line up whether a block has three actions or four, and show names over two lines. Names on picked-item cards also take two lines.
 - **Code editors fit.** Templates, partial views, scripts and stylesheets run edge to edge on phones, the template toolbar wraps, and the code editor hides its minimap. Box headers wrap their actions under the headline instead of squeezing it.

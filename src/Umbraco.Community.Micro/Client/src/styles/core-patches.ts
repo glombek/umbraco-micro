@@ -257,6 +257,18 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Properties: half core's space between them, so more of a page fits on screen.
+	patchElementStyles(
+		'umb-property-layout',
+		css`
+			@media ${narrow} {
+				:host {
+					padding: var(--uui-size-space-4) 0;
+				}
+			}
+		`,
+	);
+
 	// Info and details views lay out as content plus a 350px column; on a phone, one column.
 	const singleColumn = css`
 		@media ${narrow} {
