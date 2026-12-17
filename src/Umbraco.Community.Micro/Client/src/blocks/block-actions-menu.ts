@@ -24,7 +24,7 @@ function readActions(entry: any): Array<MenuItem> {
 	}));
 }
 
-/** The block entry elements Micro gives a … menu: a block list row puts it beside the block, the others in the corner where core's action bar was. */
+/** The block entry elements Micro gives a … menu: a block list row puts it at the card's right end, the others in the corner where core's action bar was. */
 const ENTRIES: Array<{ tag: string; beside: boolean }> = [
 	{ tag: 'umb-block-list-entry', beside: true },
 	{ tag: 'umb-block-grid-entry', beside: false },
@@ -57,6 +57,7 @@ export function installBlockActionsMenu() {
 		patchElementStyles(tag, beside ? besideStyles : cornerStyles);
 		patchElementStyles(tag, menuStyles);
 	}
+	patchElementStyles('umb-ref-list-block', cardRoom);
 }
 
 /** The … button and its menu, filled from the block's own action bar each time it opens. */
@@ -93,23 +94,38 @@ function renderMenu(entry: any) {
 		</uui-popover-container>`;
 }
 
-/** A block list row: the block, then the … button beside it. */
+/** A block list row: the … button inside the block's card, at its right end, as a row's trailing control. */
 const besideStyles = css`
 	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
 		.micro-block-row {
-			display: flex;
-			align-items: center;
-			gap: var(--uui-size-space-1);
+			position: relative;
 		}
 		.micro-block-row > .umb-block-list__block {
 			display: block;
-			flex: 1;
-			min-width: 0;
 		}
 		#micro-block-more {
-			flex: none;
+			position: absolute;
+			/* Centred in a one or two line card, near the top of a taller one (an inline editor). */
+			top: min(7px, calc(50% - 22px));
+			right: 4px;
+			z-index: 2;
 			--uui-button-height: 44px;
-			width: 40px;
+			width: 44px;
+			--uui-button-border-radius: var(--uui-border-radius);
+		}
+	}
+`;
+
+/** Room in the block list's card for the … button laid over its right end (besideStyles). */
+const cardRoom = css`
+	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
+		:host {
+			display: block;
+		}
+		uui-ref-node {
+			box-sizing: border-box;
+			width: 100%;
+			padding-right: 48px;
 		}
 	}
 `;

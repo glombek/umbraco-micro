@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A block list's … is part of the block.** It sits inside the card at its right end, as a 44px target, instead of beside it, and the card fills the row, so names and descriptions get more room.
 - **The publish hang isn't only Umbraco 17's.** It happened locally on 19: after a rename, core's redirect insert waited 30 seconds for SQLite's lock and failed with "database is locked". All three test sites now turn off redirect URL tracking.
 - **Test sites: seeding the Blocks page retries.** On a fresh Umbraco 18 install in CI, saving the page raced the starter kit's migration and core's cache refresher threw, so the page was saved but never published and every block test failed. Seeding now tries up to five times and publishes a page that was saved but not published.
 - **Document type designer fits a phone.** Its tabs get a row of their own instead of a few letters beside Compositions and Reorder, and a group's sort order number (or delete) stays beside its name. Reorder mode's sort order numbers, core's alternative to dragging, are tested on phones for tabs, groups and properties.

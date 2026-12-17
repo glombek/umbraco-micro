@@ -124,7 +124,7 @@ test("picked items show Remove without hovering", async ({ page }) => {
     .toBe("1");
 });
 
-test("block cards line up beside their … button, inside the property", async ({
+test("a block card's … button sits inside the card, at its right end", async ({
   page,
 }) => {
   await open(page, `section/content/workspace/document/edit/${FEATURES}`);
@@ -134,25 +134,33 @@ test("block cards line up beside their … button, inside the property", async (
     els.slice(0, 6).map((el) => {
       // The card is rendered inside the block's extension slot, in a shadow root of its own.
       const slot = el.shadowRoot!.querySelector("umb-extension-slot")!;
-      const card = (slot.shadowRoot ?? slot)
-        .querySelector("umb-ref-list-block")!
-        .getBoundingClientRect();
-      const actions = el
+      const ref = (slot.shadowRoot ?? slot).querySelector("umb-ref-list-block")!;
+      const node = ref.shadowRoot!.querySelector("uui-ref-node")!;
+      const card = node.getBoundingClientRect();
+      const text = node.shadowRoot!.querySelector("#content")!.getBoundingClientRect();
+      const more = el
         .shadowRoot!.querySelector("#micro-block-more")!
         .getBoundingClientRect();
       return {
-        cardRight: Math.round(card.right),
-        actionsLeft: Math.round(actions.left),
-        rowRight: Math.round(el.getBoundingClientRect().right),
-        actionsRight: Math.round(actions.right),
+        card: { left: card.left, right: card.right, top: card.top, bottom: card.bottom },
+        more: { left: more.left, right: more.right, top: more.top, bottom: more.bottom, width: more.width, height: more.height },
+        textRight: text.right,
+        rowRight: el.getBoundingClientRect().right,
       };
     }),
   );
-  for (const row of rows) {
-    expect(row.cardRight).toBeLessThanOrEqual(row.actionsLeft);
-    expect(row.actionsRight).toBeLessThanOrEqual(row.rowRight);
+  for (const { card, more, textRight, rowRight } of rows) {
+    // The card fills the row, and the button is within its border.
+    expect(Math.round(card.right)).toBe(Math.round(rowRight));
+    expect(more.left).toBeGreaterThan(card.left);
+    expect(more.right).toBeLessThanOrEqual(card.right);
+    expect(more.top).toBeGreaterThanOrEqual(card.top);
+    expect(more.bottom).toBeLessThanOrEqual(card.bottom);
+    expect(more.width).toBeGreaterThanOrEqual(44);
+    expect(more.height).toBeGreaterThanOrEqual(44);
+    // The block's name and description stop before the button.
+    expect(textRight).toBeLessThanOrEqual(more.left + 1);
   }
-  expect(new Set(rows.map((r) => r.cardRight)).size).toBe(1);
 });
 
 test("a document's footer buttons fit on one row", async ({ page }) => {
