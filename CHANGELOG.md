@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Table cards leave out columns with no value, so an empty table's "No items" row doesn't list bare column names. A read-only alias (relation types) truncates instead of running off screen.
 - The user group editor's header fits a phone: a smaller icon button, and name fields that shrink, so its … menu stays on screen.
 - Global search's types are one row that scrolls sideways on phones, instead of four rows above the results.
 - Properties have half core's space between them on phones, so more of a page fits on screen.

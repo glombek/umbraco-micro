@@ -309,6 +309,28 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Name with alias: a read-only alias (relation types) truncates instead of running off screen.
+	patchElementStyles(
+		'umb-input-with-alias',
+		css`
+			@media ${narrow} {
+				#name {
+					min-width: 0;
+				}
+				#alias {
+					min-width: 0;
+					max-width: 45%;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+					align-self: center;
+					padding: 0 var(--uui-size-space-3);
+					opacity: 0.55;
+				}
+			}
+		`,
+	);
+
 	// Info and details views lay out as content plus a 350px column; on a phone, one column.
 	const singleColumn = css`
 		@media ${narrow} {

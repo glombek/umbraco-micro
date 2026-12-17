@@ -10,7 +10,8 @@ const narrow = unsafeCSS(MICRO_NARROW_QUERY);
  * members, list views in table mode...).
  *
  * The column names come from a `data-label` attribute on each cell. Core's cell renderer doesn't set one,
- * so Micro replaces `_renderRowCell` on the element's prototype with a copy that does. That method is
+ * so Micro replaces `_renderRowCell` on the element's prototype with a copy that does, and marks cells that
+ * have no value so their label can be left out. That method is
  * internal: if it disappears or changes shape, the cells just have no labels.
  */
 export function installTableCards() {
@@ -21,8 +22,11 @@ export function installTableCards() {
 			return;
 		}
 		proto._renderRowCell = function (this: any, column: any, item: any) {
+			const value = item.data?.find((data: any) => data.columnAlias === column.alias)?.value;
+			const empty = !column.elementName && (value === undefined || value === null || value === '');
 			return html`<uui-table-cell
 				data-label=${column.name ?? ''}
+				?data-empty=${empty}
 				style="--uui-table-cell-padding: 0 var(--uui-size-5); text-align:${column.align ?? 'left'}; width: ${column.width ||
 				'auto'};"
 				?clip-text=${column.clipText}>
@@ -68,6 +72,10 @@ export function installTableCards() {
 					align-self: start;
 					padding: 2px 0 0 var(--uui-size-space-3) !important;
 					text-align: center !important;
+				}
+				/* A column with no value for this row: no label over nothing. */
+				uui-table-cell[data-label][data-empty] {
+					display: none;
 				}
 				uui-table-cell[data-label]::before {
 					content: attr(data-label);
