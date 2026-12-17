@@ -1,5 +1,11 @@
-/** Below this width the core layout (300px sidebar + 600px editor) can't fit, so Micro takes over. */
-export const MICRO_NARROW_QUERY = '(max-width: 799px)';
+/**
+ * Below 800px wide the core layout (300px sidebar + 600px editor) can't fit, so Micro takes over. Phones
+ * held sideways are wider than that but under 500px tall; they get Micro's layout too.
+ */
+export const MICRO_NARROW_QUERY = '(max-width: 799px), (max-height: 499px)';
+
+/** Phones held sideways: little height to spare, so bars get shorter. */
+export const MICRO_SHORT_QUERY = '(max-height: 499px)';
 
 export const microNarrow = window.matchMedia(MICRO_NARROW_QUERY);
 
@@ -43,4 +49,4 @@ export function deepQueryAll<T extends Element>(selector: string, root: ParentNo
 }
 
 /** The complement of MICRO_NARROW_QUERY: core's layout. */
-export const MICRO_WIDE_QUERY = '(min-width: 800px)';
+export const MICRO_WIDE_QUERY = '(min-width: 800px) and (min-height: 500px)';

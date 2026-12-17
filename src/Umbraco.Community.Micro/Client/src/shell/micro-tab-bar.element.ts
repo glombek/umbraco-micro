@@ -3,7 +3,7 @@ import { UmbLitElement } from '@umbraco-cms/backoffice/lit-element';
 import { UmbExtensionsManifestInitializer } from '@umbraco-cms/backoffice/extension-api';
 import { umbExtensionsRegistry } from '@umbraco-cms/backoffice/extension-registry';
 import type { ManifestSection } from '@umbraco-cms/backoffice/section';
-import { MICRO_WIDE_QUERY, onRouteChange } from '../narrow.js';
+import { MICRO_SHORT_QUERY, MICRO_WIDE_QUERY, onRouteChange } from '../narrow.js';
 
 /** Sections have no icon in their manifest, so the tab bar picks one by alias. */
 const SECTION_ICONS: Record<string, string> = {
@@ -152,7 +152,12 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 
 		nav {
 			display: flex;
-			height: 56px;
+			height: var(--micro-tab-bar-height, 56px);
+		}
+		@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
+			.tab span:not(.mu) {
+				display: none;
+			}
 		}
 
 		.tab {
@@ -205,7 +210,7 @@ export class UmbMicroTabBarElement extends UmbLitElement {
 		#backdrop {
 			position: fixed;
 			inset: 0;
-			bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+			bottom: calc(var(--micro-tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px));
 			background: rgba(0, 0, 0, 0.4);
 		}
 

@@ -1,6 +1,6 @@
 # Umbraco Micro (µ)
 
-**Umbraco.Community.Micro** is a phone-sized backoffice for Umbraco. On screens narrower than 800px it replaces the backoffice's navigation (the header, section sidebars and trees) with a phone layout, and keeps Umbraco's own editors. On wider screens the backoffice is unchanged.
+**Umbraco.Community.Micro** is a phone-sized backoffice for Umbraco. On screens narrower than 800px, or shorter than 500px (a phone held sideways), it replaces the backoffice's navigation (the header, section sidebars and trees) with a phone layout, and keeps Umbraco's own editors. On wider screens the backoffice is unchanged.
 
 Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edges. See [Known gaps](#known-gaps).
 
@@ -17,6 +17,7 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
 - **Bottom tab bar instead of the header.** The first three sections get tabs. **µ More** opens a sheet with every section you can access, plus the header apps (search, help, your user menu). As in the header, switching back to a section returns you to where you were in it.
 - **Navigator, then editor.** A section opens on its menus and trees, full width. Opening an item shows Umbraco's own editor, also full width, with a back bar. Back returns to the navigator without closing the editor, and a rail on the right edge takes you back to it. The **Dashboards** row opens the section's dashboards.
 - **Trees drill down.** Tree rows are 48px tall, with the expand chevron as its own 48px target on the right. Tapping the chevron opens the item's children as a screen of their own, with an up button, instead of nesting them a level deeper in a narrow tree. Each row keeps its actions (… and +), and the item you have open is highlighted. The level you were on is kept while you edit, so back returns to it. Lists reload after create, delete, move or sort, and load 50 at a time.
+- **Sideways too.** A phone held sideways is wider than 800px but under 500px tall, so it gets the phone layout too, with an icon-only tab bar and shorter headers.
 - **Add to Home Screen.** The backoffice has a web app manifest, µ icons and a theme colour, so it can be added to a phone's home screen and opens without the browser's address bar.
 - **Modals stack from the right, as on desktop.** Sidebar modals (block editors, pickers, editors opened from other editors) keep the desktop pattern of each new one coming in from the right. On a phone, each layer underneath stays visible as a 10px strip on the left, so you can still tell how deep you are.
 - **Editors fit.** Workspace view tabs show icons only, and move to a row of their own when there are too many to leave room for the name. Header and content padding are tighter, and footer buttons wrap instead of running off screen.

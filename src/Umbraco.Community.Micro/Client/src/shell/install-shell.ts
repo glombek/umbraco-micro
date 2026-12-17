@@ -1,18 +1,27 @@
 import type { UmbControllerHostElement } from '@umbraco-cms/backoffice/controller-api';
 import { css, unsafeCSS } from '@umbraco-cms/backoffice/external/lit';
-import { MICRO_NARROW_QUERY } from '../narrow.js';
+import { MICRO_NARROW_QUERY, MICRO_SHORT_QUERY } from '../narrow.js';
 import './micro-tab-bar.element.js';
 
-/** Height of the bottom tab bar that replaces the top header on narrow screens. */
-export const MICRO_TAB_BAR_HEIGHT = 56;
-
+/**
+ * Height of the bottom tab bar that replaces the top header on narrow screens, as a custom property
+ * on <umb-backoffice> that the tab bar inherits. Phones held sideways get a shorter, icon-only bar.
+ */
 const backofficeStyles = css`
 	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
+		:host {
+			--micro-tab-bar-height: 56px;
+		}
 		umb-backoffice-header {
 			display: none;
 		}
 		umb-backoffice-main {
-			height: calc(100% - ${MICRO_TAB_BAR_HEIGHT}px - env(safe-area-inset-bottom, 0px));
+			height: calc(100% - var(--micro-tab-bar-height) - env(safe-area-inset-bottom, 0px));
+		}
+	}
+	@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
+		:host {
+			--micro-tab-bar-height: 40px;
 		}
 	}
 `;
@@ -24,6 +33,15 @@ const documentStyles = css`
 			min-width: 0 !important;
 			/* dvh: the visible height, so mobile browser toolbars don't cover the tab bar. */
 			height: 100dvh !important;
+		}
+	}
+`;
+
+/** Sideways phones: shorter workspace headers, so the editor keeps some height. */
+const shortDocumentStyles = css`
+	@media ${unsafeCSS(MICRO_SHORT_QUERY)} {
+		umb-app {
+			--umb-header-layout-height: 52px;
 		}
 	}
 `;
@@ -54,6 +72,7 @@ export function installShell(host: UmbControllerHostElement) {
 		return;
 	}
 	adopt(document, documentStyles.styleSheet);
+	adopt(document, shortDocumentStyles.styleSheet);
 	const app = document.querySelector('umb-app');
 	if (app?.shadowRoot) adopt(app.shadowRoot, appStyles.styleSheet);
 	adopt(backoffice.shadowRoot, backofficeStyles.styleSheet);

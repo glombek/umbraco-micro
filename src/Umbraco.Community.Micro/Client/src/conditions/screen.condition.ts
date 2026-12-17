@@ -6,7 +6,7 @@ import { onNarrowChange } from '../narrow.js';
 export const MICRO_SCREEN_CONDITION_ALIAS = 'Umbraco.Community.Micro.Condition.Screen';
 
 export type MicroScreenConditionConfig = UmbConditionConfigBase<typeof MICRO_SCREEN_CONDITION_ALIAS> & {
-	/** "narrow": below 800px wide (Micro's layout). "wide": 800px and up (core's layout). */
+	/** "narrow": Micro's layout (under 800px wide, or under 500px tall). "wide": core's layout. */
 	match: 'narrow' | 'wide';
 };
 
