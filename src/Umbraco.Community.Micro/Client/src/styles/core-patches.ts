@@ -25,6 +25,42 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Tree and menu rows: taller, with the expand chevron as a 48px target on the right.
+	// In the navigator, tapping it opens the item's children as a screen (see micro-drill).
+	patchElementStyles(
+		'uui-menu-item',
+		css`
+			@media ${narrow} {
+				#menu-item {
+					grid-template-columns: 1fr auto 48px;
+				}
+				#label-button {
+					grid-column: 1;
+					grid-row: 1;
+					min-height: 48px;
+					padding-inline-start: var(--uui-size-space-4);
+				}
+				#actions-container {
+					grid-column: 2;
+					grid-row: 1;
+				}
+				#caret-button {
+					grid-column: 3;
+					grid-row: 1;
+					justify-content: center;
+					padding: 0;
+					border-inline-start: 1px solid var(--uui-color-divider);
+				}
+				#caret-button uui-symbol-expand {
+					transform: none;
+				}
+				#loader {
+					grid-column: 1 / -1;
+				}
+			}
+		`,
+	);
+
 	// Headers: less side padding, and the headline/name can shrink.
 	patchElementStyles(
 		'umb-body-layout',

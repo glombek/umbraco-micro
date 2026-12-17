@@ -1,6 +1,9 @@
 import { UmbDefaultSectionElement } from '@umbraco-cms/backoffice/section';
 import { css, customElement, html, nothing, repeat, state } from '@umbraco-cms/backoffice/external/lit';
+import { UMB_TREE_CONTEXT } from '@umbraco-cms/backoffice/tree';
 import { onNarrowChange, onRouteChange } from '../narrow.js';
+import { MicroDrillEvent, treeItemIcon, treeItemName, type MicroDrillLevel } from './micro-drill.element.js';
+import './micro-drill.element.js';
 
 /**
  * The default section element, with a one-pane layout on narrow screens.
@@ -21,6 +24,8 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 	@state() private _showNavigator = false;
 	/** Show the section's dashboards although the URL is at the section root. */
 	@state() private _showDashboards = false;
+	/** The drill-down: the tree items opened from the navigator, outermost first. */
+	@state() private _drill: Array<MicroDrillLevel> = [];
 
 	#cleanups: Array<() => void> = [];
 
@@ -76,6 +81,67 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 		if (this._subPath) this.#go('');
 	}
 
+	/**
+	 * On a phone, a tree item's expand chevron opens its children as a new screen instead of nesting them.
+	 * The chevron's click is caught on the way down (capture), before the tree item sees it.
+	 */
+	#onNavigatorCapture = {
+		capture: true,
+		handleEvent: (e: Event) => {
+			const path = e.composedPath();
+			const caret = path.findIndex((el) => el instanceof HTMLElement && el.id === 'caret-button');
+			if (caret === -1) return;
+			const host = path.slice(caret).find((el) => el instanceof HTMLElement && (el as any)._item) as any;
+			if (!host?.getContext) return;
+			e.stopPropagation();
+			e.preventDefault();
+			this.#drillInto(host);
+		},
+	};
+
+	async #drillInto(treeItemElement: any) {
+		const item = treeItemElement._item;
+		const tree: any = await treeItemElement.getContext(UMB_TREE_CONTEXT).catch(() => undefined);
+		const repository = tree?.getRepository?.();
+		if (!repository) {
+			console.warn('[micro] no tree repository for', item?.entityType);
+			return;
+		}
+		let foldersOnly = false;
+		tree.foldersOnly?.subscribe?.((v: boolean) => (foldersOnly = !!v))?.unsubscribe?.();
+		this._drill = [
+			{
+				entityType: item.entityType,
+				unique: item.unique ?? null,
+				name: treeItemElement._label || treeItemName(item),
+				icon: treeItemIcon(item),
+				repository,
+				foldersOnly,
+			},
+		];
+	}
+
+	#onDrill(e: MicroDrillEvent) {
+		const top = this._drill[this._drill.length - 1];
+		if (!top) return;
+		const item = e.item;
+		this._drill = [
+			...this._drill,
+			{
+				entityType: item.entityType,
+				unique: item.unique,
+				name: treeItemName(item),
+				icon: treeItemIcon(item),
+				repository: top.repository,
+				foldersOnly: top.foldersOnly,
+			},
+		];
+	}
+
+	#onUp() {
+		this._drill = this._drill.slice(0, -1);
+	}
+
 	/** Tapping the item that is already open doesn't move the URL; show its editor anyway. */
 	#onNavigatorClick(e: Event) {
 		const item = e.composedPath().find((el) => el instanceof HTMLElement && el.hasAttribute('href'));
@@ -100,19 +166,20 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 			<div id="micro" class=${showEditor ? 'editor' : 'navigator'} ?data-rail=${hasEditor}>
 				${hasNavigator
 					? html`
-							<div id="navigator" @click=${this.#onNavigatorClick}>
+							<div id="navigator" ?data-drilling=${this._drill.length > 0} @click=${this.#onNavigatorClick}>
 								<button id="dashboards" type="button" @click=${this.#onDashboards}>
 									<uui-icon name="icon-dashboard"></uui-icon>
 									<span>Dashboards</span>
 									<uui-icon name="icon-navigation-right"></uui-icon>
 								</button>
-								<umb-section-sidebar>
+								<umb-section-sidebar @click=${this.#onNavigatorCapture}>
 									${repeat(
 										apps,
 										(app) => app.alias,
 										(app) => app.component,
 									)}
 								</umb-section-sidebar>
+								${this.#renderDrill(label)}
 								${hasEditor
 									? html`<button id="rail" type="button" title="Back to the open editor" @click=${this.#onResume}>
 											<uui-icon name="icon-navigation-left"></uui-icon>
@@ -139,6 +206,19 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 				</div>
 			</div>
 		`;
+	}
+
+	#renderDrill(sectionLabel: string) {
+		if (this._drill.length === 0) return nothing;
+		const top = this._drill[this._drill.length - 1];
+		const parent = this._drill[this._drill.length - 2];
+		return html`<umb-micro-drill
+			id="drill"
+			.level=${top}
+			.backLabel=${parent?.name ?? sectionLabel}
+			.sectionPathname=${this.#sectionPathname}
+			@micro-drill=${this.#onDrill}
+			@micro-up=${this.#onUp}></umb-micro-drill>`;
 	}
 
 	static override styles = [
@@ -184,6 +264,19 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 
 			#micro[data-rail] #navigator {
 				padding-right: 22px;
+			}
+
+			#drill {
+				position: absolute;
+				inset: 0;
+				z-index: 20;
+			}
+			#navigator[data-drilling] umb-section-sidebar,
+			#navigator[data-drilling] #dashboards {
+				visibility: hidden;
+			}
+			#micro[data-rail] #drill {
+				right: 22px;
 			}
 
 			#dashboards {

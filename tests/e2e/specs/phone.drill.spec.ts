@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+import { open, section } from './helpers.js';
+
+const drill = (page: import('@playwright/test').Page) => section(page).locator('umb-micro-drill');
+
+test('the expand chevron opens a tree item as a screen of its children', async ({ page }) => {
+	await open(page, 'section/content');
+	await section(page).locator('#caret-button').first().click();
+	await expect(drill(page).locator('h2')).toHaveText('Home');
+	await expect(drill(page).locator('li .name')).toContainText(['Features', 'About', 'Blog']);
+	// Nothing was expanded in the tree underneath.
+	await expect(page).toHaveURL(/section\/content$/);
+});
+
+test('drills two levels, opens an item, and back returns to the same level with it marked', async ({ page }) => {
+	await open(page, 'section/settings');
+	await section(page).locator('#caret-button').first().click(); // Document Types
+	await expect(drill(page).locator('h2')).toHaveText('Document Types');
+
+	await drill(page).locator('li', { hasText: 'Pages' }).locator('.drill').click();
+	await expect(drill(page).locator('h2')).toHaveText('Pages');
+	await expect(drill(page).locator('#up')).toContainText('Document Types');
+
+	await drill(page).locator('li', { hasText: 'Article List' }).locator('.open').click();
+	await expect(page).toHaveURL(/workspace\/document-type\/edit\//);
+	await expect(section(page).locator('#editor')).toBeVisible();
+
+	await section(page).locator('#back').click();
+	await expect(drill(page).locator('h2')).toHaveText('Pages');
+	await expect(drill(page).locator('li[data-active]')).toContainText('Article List');
+
+	await drill(page).locator('#up').click();
+	await drill(page).locator('#up').click();
+	await expect(drill(page)).toHaveCount(0);
+	await expect(section(page).locator('umb-section-sidebar')).toBeVisible();
+});
