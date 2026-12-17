@@ -171,13 +171,85 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Collection toolbar (Create, filter, filters, view switcher): one row that scrolls sideways when the
+	// filters don't fit, with the filter field shrinking first.
+	patchElementStyles(
+		'umb-collection-toolbar',
+		css`
+			@media ${narrow} {
+				:host {
+					gap: var(--uui-size-space-2);
+					min-width: 0;
+					overflow-x: auto;
+					scrollbar-width: none;
+				}
+				:host > * {
+					flex-shrink: 0;
+				}
+				#slot {
+					flex: 1 1 0;
+					flex-shrink: 1;
+					min-width: 120px;
+				}
+			}
+		`,
+	);
+
+	// Collection card views (content list views): one card per row, so names have room.
+	patchElementStyles(
+		'umb-card-collection-view',
+		css`
+			@media ${narrow} {
+				#card-grid {
+					grid-template-columns: minmax(0, 1fr);
+					gap: var(--uui-size-space-3);
+				}
+			}
+		`,
+	);
+
+	// Media grid: two thumbnails per row instead of one 200px-wide card.
+	patchElementStyles(
+		'umb-media-grid-collection-view',
+		css`
+			@media ${narrow} {
+				#media-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					gap: var(--uui-size-space-3);
+				}
+			}
+		`,
+	);
+
 	// Headers: less side padding, and the headline/name can shrink.
 	patchElementStyles(
 		'umb-body-layout',
 		css`
 			@media ${narrow} {
+				/* The view tabs drop to a row of their own when they'd leave the name under 200px. */
+				#header {
+					flex-wrap: wrap;
+					height: auto;
+					min-height: var(--umb-header-layout-height);
+				}
 				#header-slot {
 					padding: 0 var(--uui-size-space-4);
+					flex: 1 1 200px;
+					height: var(--umb-header-layout-height);
+				}
+				#navigation-slot {
+					height: 48px;
+				}
+				:host([header-fit-height]) #header {
+					min-height: 0;
+				}
+				:host([header-fit-height]) #header-slot,
+				:host([header-fit-height]) #navigation-slot {
+					height: auto;
+				}
+				#header-slot + #action-menu-slot,
+				#navigation-slot {
+					max-height: var(--umb-header-layout-height);
 				}
 				#headline {
 					margin: 0 var(--uui-size-space-4);
