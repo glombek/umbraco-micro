@@ -461,6 +461,20 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Footer buttons with half core's side padding, so Save and preview, Save and Save and publish fit
+	// on one row of a phone.
+	patchElementStyles(
+		'umb-workspace-action',
+		css`
+			@media ${narrow} {
+				uui-button {
+					--uui-button-padding-left-factor: 1.5;
+					--uui-button-padding-right-factor: 1.5;
+				}
+			}
+		`,
+	);
+
 	// Split-view workspaces size the editor as 100% minus a fixed footer height. With a wrapping
 	// footer that pushes the buttons off screen, so let the editor take whatever is left instead.
 	const splitView = css`

@@ -161,3 +161,15 @@ test("block cards line up beside their actions, inside the property", async ({
   }
   expect(new Set(rows.map((r) => r.cardRight)).size).toBe(1);
 });
+
+test("a document's footer buttons fit on one row", async ({ page }) => {
+	await open(page, `section/content/workspace/document/edit/${FEATURES}`);
+	const tops = await Promise.all(
+		['Save and preview', 'Save', 'Save and publish'].map(async (name) => {
+			const button = page.getByRole('button', { name, exact: true }).last();
+			await expect(button).toBeVisible();
+			return Math.round((await button.boundingBox())!.y);
+		}),
+	);
+	expect(new Set(tops).size).toBe(1);
+});
