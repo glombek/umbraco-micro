@@ -70,3 +70,23 @@ test('rollback lists versions above the selected version, inside the screen', as
 	expect(below.x + below.width).toBeLessThanOrEqual(390);
 	await modal.getByRole('button', { name: 'Cancel' }).click();
 });
+
+test('picked items show Remove without hovering', async ({ page }) => {
+	// The first blog article's author and categories (the articles differ between Clean versions).
+	await open(page, 'section/content');
+	await page.locator('umb-section-sidebar #caret-button').first().click(); // Home
+	const drill = page.locator('umb-micro-drill');
+	await drill.locator('li', { hasText: 'Blog' }).locator('.drill').click();
+	await expect(drill.locator('h2')).toHaveText('Blog');
+	await drill.locator('li .open').first().click();
+	await expect(page.locator('umb-content-workspace-view-edit uui-tab:visible').first()).toBeVisible();
+	// Clean 8 and later keep the pickers on an Article Details tab; Clean 7 on the Content tab.
+	const details = page.locator('umb-content-workspace-view-edit uui-tab:visible', { hasText: 'Article Details' });
+	if (await details.count()) await details.click();
+	const ref = page.locator('umb-property uui-ref-node').first();
+	await expect(ref).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Remove' }).first()).toBeVisible();
+	await expect
+		.poll(() => ref.evaluate((el) => getComputedStyle(el.shadowRoot!.querySelector('#actions-container')!).opacity))
+		.toBe('1');
+});
