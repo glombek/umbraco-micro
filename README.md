@@ -31,6 +31,7 @@ Status: **barebones, for Umbraco 17, 18 and 19.** It works end to end, with roug
 - **User group header fits.** A smaller icon button, and name fields that shrink so the … menu stays on screen.
 - **Code editors fit.** Templates, partial views, scripts and stylesheets run edge to edge, the template toolbar wraps, and the code editor hides its minimap on phones.
 - **Rollback fits.** The rollback dialog lists versions above the one you picked, and shows its values as a list, each under its alias, instead of a two-column table beside the versions.
+- **Document type designer fits.** Its tabs take a row of their own above Compositions and Reorder, and a group's name no longer pushes its sort order number (or delete) onto a line of its own. In Reorder mode, tabs, groups and properties can be reordered by typing core's sort order numbers instead of dragging.
 - **Lists fit.** Content list views show one card per row, and media grids and the media picker two thumbnails per row. Collection toolbars stay on one row and scroll sideways when their filters don't fit, as on the Users screen.
 - **Log Viewer and Search, in their usual places** under Settings › Advanced:
   - Log Viewer › Overview is a single column with the error and level counts first.
@@ -120,7 +121,7 @@ The suite logs in, then checks the phone layout at 390×844 and that desktop at 
 
 GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite against all three test sites on every push. It waits for each site's runtime to report `Run`, not just for `/umbraco` to answer, which it does with a maintenance page during the first start's upgrade.
 
-Tests that save, publish or sort wait 20 seconds for the server's answer (`answered` in `specs/helpers.ts`). If it doesn't come, the test fails saying so, and, when `MICRO_SITE_PID` names the site's process and `dotnet-stack` and `dotnet-dump` are installed (as in CI), attaches the site's thread stacks (`server-stacks.txt`) and pending async calls (`server-async.txt`) to the test's results. That's how a hang on Umbraco 17 was traced to core's redirect tracking after a rename, which the 17 test site turns off.
+Tests that save, publish or sort wait 20 seconds for the server's answer (`answered` in `specs/helpers.ts`). If it doesn't come, the test fails saying so, and, when `MICRO_SITE_PID` names the site's process and `dotnet-stack` and `dotnet-dump` are installed (as in CI), attaches the site's thread stacks (`server-stacks.txt`) and pending async calls (`server-async.txt`) to the test's results. That's how a hang on Umbraco 17 was traced to core's redirect tracking after a rename, which all three test sites turn off (it happened on 19 too).
 
 ## Known gaps
 
@@ -134,7 +135,7 @@ This is a few hours' work, so expect rough edges. Open work is in [`docs/BACKLOG
 - **The home screen app is online only.** There is no service worker or offline support, and the manifest assumes the backoffice is at `/umbraco/`. Adding to the home screen from the login page gives a plain bookmark, because Micro loads after login.
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
-- **Some sorting still drags.** Sort children has up and down buttons on phones, but the document type designer and other sortable lists sort by dragging, which uses the browser's drag and drop. Chromium's touch emulation can't tell whether that works with a finger.
+- **Some sorting still drags.** Sort children has up and down buttons on phones, and the document type designer reorders by sort order numbers, but other sortable lists sort only by dragging, which uses the browser's drag and drop. Chromium's touch emulation can't tell whether that works with a finger.
 - **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Hiding the tab bar while typing is tested by focus, not by a real on-screen keyboard. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
 - **Tested on the latest 17, 18 and 19 only.** The suite passes on 17.9, 18.4 and 19.0. The package allows any 17, 18 or 19 release, but earlier 17 and 18 releases haven't been tried. Before 19, Search keeps core's Examine Management dashboard, with only its results restyled, rather than Micro's index cards.
 

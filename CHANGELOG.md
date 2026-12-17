@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The publish hang isn't only Umbraco 17's.** It happened locally on 19: after a rename, core's redirect insert waited 30 seconds for SQLite's lock and failed with "database is locked". All three test sites now turn off redirect URL tracking.
+- **Test sites: seeding the Blocks page retries.** On a fresh Umbraco 18 install in CI, saving the page raced the starter kit's migration and core's cache refresher threw, so the page was saved but never published and every block test failed. Seeding now tries up to five times and publishes a page that was saved but not published.
+- **Document type designer fits a phone.** Its tabs get a row of their own instead of a few letters beside Compositions and Reorder, and a group's sort order number (or delete) stays beside its name. Reorder mode's sort order numbers, core's alternative to dragging, are tested on phones for tabs, groups and properties.
 - **CI on Umbraco 17: the publish hang is core's redirect tracking.** The state captured when it hung again shows the publish stuck inserting a redirect for the renamed page's old URL, waiting on a SQLite lock, while holding the gate that every content save and publish passes. The Umbraco 17 test site turns off redirect URL tracking, so the rename test no longer takes that path. Details in `docs/BACKLOG.md`.
 - **Block grids, single blocks and blocks in rich text get the … menu.** On phones, their action bar is one … button in the block's top right corner, opening the block's actions as a menu above the tab bar, as block list rows do. A block grid's sort mode has up and down buttons, moving a block within its area. Tapping a block's … in a rich text editor no longer hides the tab bar as if you were typing.
 - The test sites create a page (Blocks) with a block grid, a single block and a rich text editor with blocks, for the e2e tests, as Clean has none of them.

@@ -203,6 +203,41 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// The designer's tabs share a row with Compositions and Reorder, which leaves
+	// them a few letters wide on a phone, and too narrow for their sort order
+	// numbers in reorder mode. Give the tabs a row of their own.
+	patchElementStyles(
+		'umb-content-type-design-editor',
+		css`
+			@media ${narrow} {
+				#header:has(uui-tab-group) {
+					flex-wrap: wrap;
+				}
+				#header:has(uui-tab-group) #container-list {
+					flex-basis: 100%;
+				}
+				#header:has(uui-tab-group) #actions {
+					margin-inline-start: auto;
+					padding-block: var(--uui-size-space-2);
+				}
+			}
+		`,
+	);
+	// A designer group's name has a 200px minimum, which pushes its sort order
+	// number (or delete button) onto a line of its own on a phone.
+	patchElementStyles(
+		'umb-content-type-design-editor-group',
+		css`
+			@media ${narrow} {
+				#group-name {
+					min-width: 0;
+				}
+				div[slot='header-actions'] {
+					padding-inline-start: 0;
+				}
+			}
+		`,
+	);
 	for (const tag of [
 		'uui-ref-node',
 		'uui-ref-node-data-type',

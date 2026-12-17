@@ -2,7 +2,7 @@
 
 Open work, roughly in priority order. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
 
-## 1. Umbraco 17 hangs on a publish that adds a redirect (core, SQLite)
+## 1. A publish that adds a redirect can hang on SQLite (core, 17 and 19)
 
 - **What happens:** in CI on Umbraco 17, "renames and publishes a page" sometimes hangs (`a9078b0`, `eaa431c`): the server publishes the page and never answers. The retry hangs too.
 - **What the captured state shows (`eaa431c`, job artifact `e2e-umbraco-17`):**
@@ -10,8 +10,9 @@ Open work, roughly in priority order. Each item is written to be turned into a G
   - A minute later it's still there. No other thread is in SQLite or NPoco, and no pending async call is inside a scope, so the lock is held by a connection that isn't doing anything.
   - The publish holds core 17's `ContentWriteGate` (a semaphore that admits one content save or publish at a time) throughout, so the retry's publish waits on the gate, and every later save or publish would too.
 - **Not found:** which connection holds the lock. Fresh local installs, renaming and publishing every 2 seconds, never hung.
-- **Done:** the Umbraco 17 test site sets `Umbraco:CMS:WebRouting:DisableRedirectUrlTracking`, so a rename adds no redirect and the test doesn't take that path. The tests still capture the server's state if a write hangs (`answered` in `specs/helpers.ts`).
-- **Next:** report it to Umbraco with the stacks: a SQLite site on 17.9 can stop publishing after a rename. If it's fixed upstream, turn redirect tracking back on in the 17 site.
+- **Also on 19:** locally on 19, the rename test's publish waited 30 seconds in the same redirect insert, then core logged `SQLite Error 5: 'database is locked'` from `RedirectTracker.CreateRedirects`.
+- **Done:** all three test sites set `Umbraco:CMS:WebRouting:DisableRedirectUrlTracking`, so a rename adds no redirect and the test doesn't take that path. The tests still capture the server's state if a write hangs (`answered` in `specs/helpers.ts`).
+- **Next:** report it to Umbraco with the stacks: a SQLite site on 17.9 or 19.0 can stop publishing after a rename. If it's fixed upstream, turn redirect tracking back on in the test sites.
 
 ## 2. Try it on real phones
 
@@ -41,9 +42,10 @@ Everything has been checked in Chromium's phone emulation only. The owner will t
 - **Gap:** moving a grid block into or out of an area, and resizing it (column and row span), still drag. Nested blocks inside areas haven't been looked at on a phone.
 - **Test content:** the test sites seed a "Blocks" page (`src/TestSiteContent`). Add a grid block type with areas to it to work on this.
 
-## 5. Document type designer and other drag-to-sort lists
+## 5. Other drag-to-sort lists
 
-- **Gap:** properties and groups in the document type designer, and other `UmbSorterController` lists, sort only by dragging.
+- **Done:** the document type designer reorders tabs, groups and properties by core's sort order numbers in Reorder mode, and its tabs and group headers fit a phone (`styles/core-patches.ts`, `specs/phone.designer.spec.ts`).
+- **Gap:** other `UmbSorterController` lists sort only by dragging. They're mostly in Settings, so they wait until Content, the Log Viewer and Search are polished.
 - **Find out:** whether HTML5 drag and drop works with a finger on iOS and Android (item 2).
 - **If it doesn't:** add move buttons in their sort modes, as for block lists and Sort children.
 
