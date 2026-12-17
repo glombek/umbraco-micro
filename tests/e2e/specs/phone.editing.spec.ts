@@ -189,3 +189,22 @@ test.describe('on a 360px phone', () => {
 		expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(360);
 	});
 });
+
+test('a document opened from a picker wraps its footer onto two rows, Close with Save', async ({ page }) => {
+	await open(page, `section/content/workspace/document/edit/${HOME}`);
+	await page.locator('umb-block-list-entry').first().click();
+	const picked = page.locator('uui-modal-sidebar uui-ref-node').first();
+	await expect(picked).toBeVisible();
+	await picked.click();
+	await expect(page).toHaveURL(/ref\/document\/.*\/edit\//);
+	// The document editor inside the modal; the page underneath has a document editor of its own.
+	const footer = page.locator('uui-modal-sidebar umb-document-workspace-split-view umb-workspace-footer');
+	const top = async (name: string) => {
+		const button = footer.getByRole('button', { name, exact: true });
+		await expect(button).toBeVisible();
+		return Math.round((await button.boundingBox())!.y);
+	};
+	const close = await top('Close');
+	expect(await top('Save')).toBe(close);
+	expect(await top('Save and publish')).toBeGreaterThan(close);
+});

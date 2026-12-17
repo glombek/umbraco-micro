@@ -450,6 +450,18 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Document cards in those views are as tall as their content, rather than 180px.
+	patchElementStyles(
+		'umb-document-collection-item-card',
+		css`
+			@media ${narrow} {
+				uui-card-content-node {
+					min-height: 0;
+				}
+			}
+		`,
+	);
+
 	// Media grid: two thumbnails per row instead of one 200px-wide card.
 	patchElementStyles(
 		'umb-media-grid-collection-view',
@@ -510,8 +522,9 @@ export function patchCoreStyles() {
 	);
 
 	// Footer actions (Save, Save and publish, ...): hide the breadcrumb, and let the buttons wrap
-	// onto a second line when they don't fit. Core renders them in a display: contents element; we
-	// make it a wrapping flex box.
+	// onto another line when they don't fit. The workspace actions sit in an extension slot; that is
+	// display: contents, so they wrap together with Close (in a modal) as items of the footer's
+	// actions row, rather than as a block that pushes Close onto a line of its own.
 	patchElementStyles(
 		'umb-workspace-footer',
 		css`
@@ -520,11 +533,11 @@ export function patchCoreStyles() {
 					display: none;
 				}
 				umb-extension-with-api-slot {
-					display: flex;
-					flex-wrap: wrap;
-					justify-content: flex-end;
-					gap: var(--uui-size-space-2);
-					min-width: 0;
+					display: contents;
+				}
+				uui-button[slot='actions'] {
+					--uui-button-padding-left-factor: 1.5;
+					--uui-button-padding-right-factor: 1.5;
 				}
 			}
 		`,
@@ -551,17 +564,19 @@ export function patchCoreStyles() {
 
 	// Footer buttons with half core's side padding, so Save and preview, Save and Save and publish fit
 	// on one row of a phone.
-	patchElementStyles(
-		'umb-workspace-action',
-		css`
-			@media ${narrow} {
-				uui-button {
-					--uui-button-padding-left-factor: 1.5;
-					--uui-button-padding-right-factor: 1.5;
+	for (const tag of ['umb-workspace-action', 'umb-save-and-preview-workspace-action']) {
+		patchElementStyles(
+			tag,
+			css`
+				@media ${narrow} {
+					uui-button {
+						--uui-button-padding-left-factor: 1.5;
+						--uui-button-padding-right-factor: 1.5;
+					}
 				}
-			}
-		`,
-	);
+			`,
+		);
+	}
 
 	// Split-view workspaces size the editor as 100% minus a fixed footer height. With a wrapping
 	// footer that pushes the buttons off screen, so let the editor take whatever is left instead.

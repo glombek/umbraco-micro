@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Footer buttons wrap together, so a document opened in a modal takes two footer rows instead of three (Close no longer gets a row of its own), and a document's footer fits one row at 360px. Save and preview and Close get the smaller padding too.
+- Document cards in collection views are as tall as their content instead of 180px, so about twice as many fit on screen.
 - Publishing and reference dialogs keep a 12px margin from the screen's edges.
 - Icon-only view tabs are 48px wide instead of 70px, so on a 360px phone they stay on the name's row.
 - Table cards leave out columns with no value, so an empty table's "No items" row doesn't list bare column names. A read-only alias (relation types) truncates instead of running off screen.
