@@ -2,5 +2,6 @@
   <Folder Name="/src/">
     <Project Path="src/Umbraco.Community.Micro/Umbraco.Community.Micro.csproj" />
     <Project Path="src/Umbraco.Community.Micro.TestSite/Umbraco.Community.Micro.TestSite.csproj" />
+    <Project Path="src/Umbraco.Community.Micro.TestSite18/Umbraco.Community.Micro.TestSite18.csproj" />
   </Folder>
 </Solution>

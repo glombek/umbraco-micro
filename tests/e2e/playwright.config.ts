@@ -11,7 +11,7 @@ export default defineConfig({
 	fullyParallel: false,
 	workers: 1,
 	reporter: [['list']],
-	use: { baseURL, trace: 'off' },
+	use: { baseURL, trace: 'off', ignoreHTTPSErrors: true },
 	projects: [
 		{ name: 'setup', testMatch: /auth\.setup\.ts/ },
 		{

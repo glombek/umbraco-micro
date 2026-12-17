@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- Umbraco 18 runs on .NET 10, Umbraco 19 on .NET 11. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Serve wwwroot/App_Plugins/... at /App_Plugins/..., like any Umbraco package. -->
@@ -25,8 +26,11 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Client-only package: the reference pins the supported Umbraco range. -->
+  <!-- Client-only package: the references pin the supported Umbraco versions. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Umbraco.Cms.Core" Version="[18.0.0, 19.0.0)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Umbraco.Cms.Core" Version="[19.0.0, 20.0.0)" />
   </ItemGroup>
 

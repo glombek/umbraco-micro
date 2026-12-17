@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open } from './helpers.js';
+import { UMBRACO, open } from './helpers.js';
 
 test('Log Viewer search is the phone list, and level chips filter it', async ({ page }) => {
 	await open(page, 'section/settings/workspace/logviewer/view/search');
@@ -22,6 +22,7 @@ test('Log Viewer search is the phone list, and level chips filter it', async ({ 
 });
 
 test('Search lists the indexes as cards that open the index', async ({ page }) => {
+	test.skip(UMBRACO < 19, 'Search is a workspace from Umbraco 19');
 	await open(page, 'section/settings/workspace/search-root');
 	const view = page.locator('umb-micro-search-index-list-view');
 	await expect(view.locator('li')).toHaveCount(5);
@@ -36,5 +37,20 @@ test('tables become cards with each value under its column name', async ({ page 
 	await expect(page.locator('umb-table uui-table-head')).toBeHidden();
 	const label = await cell.evaluate((el) => getComputedStyle(el, '::before').content);
 	expect(label).toBe('"ISO Code"');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('Umbraco 18 Examine search results are cards', async ({ page }) => {
+	test.skip(UMBRACO !== 18, 'Examine Management is the Search dashboard on Umbraco 18');
+	await open(page, 'section/settings/dashboard/examine-management');
+	await page.getByText('ExternalIndex', { exact: true }).click();
+	const searcher = page.locator('umb-dashboard-examine-searcher');
+	await searcher.locator('uui-input input').fill('home');
+	await searcher.getByRole('button', { name: 'Search' }).click();
+	const name = searcher.locator('uui-table-row').first().locator('uui-table-cell').nth(2);
+	await expect(name).toBeVisible();
+	await expect(searcher.locator('uui-table-head')).toBeHidden();
+	const box = (await name.boundingBox())!;
+	expect(box.x + box.width).toBeLessThanOrEqual(390);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

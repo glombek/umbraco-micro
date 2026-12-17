@@ -2,7 +2,7 @@
 
 **Umbraco.Community.Micro** is a phone-sized backoffice for Umbraco. On screens narrower than 800px, or shorter than 500px (a phone held sideways), it replaces the backoffice's navigation (the header, section sidebars and trees) with a phone layout, and keeps Umbraco's own editors. On wider screens the backoffice is unchanged.
 
-Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edges. See [Known gaps](#known-gaps).
+Status: **barebones, for Umbraco 18 and 19.** It works end to end, with rough edges. See [Known gaps](#known-gaps).
 
 | Navigator | Drill-down | More | Editor |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
   - Log Viewer › Overview is a single column with the error and level counts first.
   - Log Viewer › Search is a phone list instead of the table. It has a search box, level chips, newest or oldest first, and paging, and you can tap an entry to see its exception and properties. It uses core's log viewer context, so the filters are the same ones the desktop table uses.
   - Search lists one card per index, showing its health and document count, with core's Rebuild action. Tapping a card opens core's index page, which is shown as a single column.
+  - On Umbraco 18, Search is core's Examine Management dashboard, which already fits a phone. Micro shows its search results as one card per result.
 
 ## Install
 
@@ -40,7 +41,7 @@ Status: **barebones, for Umbraco 19 only.** It works end to end, with rough edge
 dotnet add package Umbraco.Community.Micro --prerelease
 ```
 
-The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and needs no configuration or server code.
+The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and needs no configuration or server code. It supports Umbraco 18 (.NET 10) and 19 (.NET 11); the same client bundle runs on both.
 
 ## How it works
 
@@ -65,6 +66,8 @@ Requirements: the .NET 11 SDK and Node 22.
 dotnet run --project src/Umbraco.Community.Micro.TestSite
 ```
 
+`src/Umbraco.Community.Micro.TestSite18` is the same site on Umbraco 18.4 with Clean 8 (the starter kit's Umbraco 18 version). It targets .NET 10 and rolls forward to .NET 11 if 10 isn't installed. Umbraco 18 only signs in over HTTPS, so run it with an HTTPS URL, for example `--urls https://localhost:5051` with a development certificate (`dotnet dev-certs https`).
+
 The test site uses SQLite, installs unattended, and imports the [Clean starter kit](https://github.com/prjseal/Clean) on first run. Log in with `admin@example.com` / `MicroTest1234!`; these are local test credentials from `appsettings.Development.json`. To see the phone layout, use your browser's device toolbar at a phone width.
 
 `dotnet build` builds the client (`src/Umbraco.Community.Micro/Client`) with npm whenever its sources change. While working on the client, run `npm run watch` in that folder; the running site picks up the rebuilt files.
@@ -78,6 +81,14 @@ cd tests/e2e
 npm install
 npx playwright test
 ```
+
+Against the Umbraco 18 site:
+
+```
+MICRO_UMBRACO=18 MICRO_BASE_URL=https://localhost:5051 npx playwright test
+```
+
+`MICRO_UMBRACO` picks the version-specific checks: Search is a workspace on 19 and the Examine Management dashboard on 18. Run the suite again if the first run straight after a fresh install fails while the site is still building its indexes.
 
 The suite logs in, then checks the phone layout at 390×844 and that desktop at 1280×800 still has core's layout. On the phone it covers the navigator, back and the rail, the drill-down, More, installability, modal stacking, dialogs fitting, renaming and publishing a page, Log Viewer and Search. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
 
@@ -94,7 +105,7 @@ This is a few hours' work, so expect rough edges:
 - **Pins are per browser.** They're kept in local storage, not on your user, so another phone starts with the default tabs.
 - **Some sections have no icon.** The tab bar picks icons for core sections by alias. Sections from other packages get a folder icon.
 - **Tested in Chromium only.** Every check runs in Chromium emulating a phone, in light, dark and high contrast themes. Nothing has been tried in Safari on a real iPhone, or in Firefox. Micro uses CSS that Safari supports from 16.4 (`dvh`, `env()` insets, the popover backdrop), but touch and safe-area behaviour there is unverified.
-- **Umbraco 19 only.** Nothing has been tried on 17 or 18. Search there is a Settings dashboard (`Umb.Dashboard.ExamineManagement`), not the collection Micro replaces, so that view at least would need a separate version.
+- **Umbraco 18 and 19 only.** On 18 the suite runs against 18.4, the latest 18 release. Earlier 18 releases and Umbraco 17 haven't been tried. Search on 18 keeps core's Examine Management dashboard, with only its results restyled, rather than Micro's index cards.
 
 ## Changes
 

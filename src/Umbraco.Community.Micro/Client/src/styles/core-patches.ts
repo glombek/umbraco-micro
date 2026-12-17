@@ -567,4 +567,75 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+	// Umbraco 18's Examine Management dashboard (19 replaces it with the Search workspace): search
+	// results as one card per result, the name first, then score and id, with the fields on the right.
+	// Columns added with the + button would be cells 5 and on, so on a phone the + is hidden.
+	patchElementStyles(
+		'umb-dashboard-examine-searcher',
+		css`
+			@media ${narrow} {
+				.table-container uui-scroll-container {
+					flex: 1;
+					min-width: 0;
+				}
+				/* Extra columns don't fit a card; each result's fields button still shows every field. */
+				.field-adder {
+					display: none;
+				}
+				uui-table {
+					display: block;
+				}
+				uui-table-head {
+					display: none;
+				}
+				uui-table-row {
+					display: grid;
+					grid-template-columns: auto auto minmax(0, 1fr) auto;
+					grid-template-areas:
+						'name name name fields'
+						'score id . fields';
+					column-gap: var(--uui-size-space-3);
+					align-items: center;
+					padding: var(--uui-size-space-3) var(--uui-size-space-4);
+					border-top: 1px solid var(--uui-color-border);
+					border-radius: 0;
+				}
+				uui-table-row:first-of-type {
+					border-top: none;
+				}
+				uui-table-cell {
+					display: block;
+					width: auto !important;
+					height: auto;
+					padding: 0;
+					border: none;
+				}
+				uui-table-cell:nth-child(1) {
+					grid-area: score;
+				}
+				uui-table-cell:nth-child(2) {
+					grid-area: id;
+				}
+				uui-table-cell:nth-child(1),
+				uui-table-cell:nth-child(2) {
+					font-size: var(--uui-type-small-size);
+					color: var(--uui-color-text-alt);
+					white-space: nowrap;
+				}
+				uui-table-cell:nth-child(1)::before {
+					content: 'Score ';
+				}
+				uui-table-cell:nth-child(2)::before {
+					content: 'Id ';
+				}
+				uui-table-cell:nth-child(3) {
+					grid-area: name;
+					min-width: 0;
+				}
+				uui-table-cell:nth-child(4) {
+					grid-area: fields;
+				}
+			}
+		`,
+	);
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Umbraco 18.** The package targets .NET 10 for Umbraco 18 as well as .NET 11 for 19, with the same client. On 18, Examine Management search results are cards. A second test site runs Umbraco 18.4 with Clean 8, and the e2e suite runs against either (`MICRO_UMBRACO=18`).
 - Drill-down rows show core's entity signs, as tree rows do: pending changes, scheduled publishing and restricted access. They replace Micro's own lock.
 - Going up a drill-down level marks, and scrolls to, the row you came through.
 - On touch screens, tree rows in the navigator always show their … and + actions. Core only shows them on hover, or once the item is open.

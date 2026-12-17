@@ -33,3 +33,6 @@ export function modalEdges(page: Page) {
 /** Clean starter kit content used by the tests. */
 export const HOME = 'dcf18a51-6919-4cf8-89d1-36b94ce4d963';
 export const FEATURES = 'a2807f32-ecd8-4110-9167-7dafeecd15c9';
+
+/** The Umbraco major version of the site under test (MICRO_UMBRACO, default 19). */
+export const UMBRACO = Number(process.env.MICRO_UMBRACO ?? 19);
