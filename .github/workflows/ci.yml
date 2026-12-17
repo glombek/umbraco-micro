@@ -80,12 +80,24 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
         run: |
           nohup dotnet run --no-build --no-launch-profile --urls ${{ matrix.url }} > "$RUNNER_TEMP/site.log" 2>&1 &
-          # The first start installs Umbraco and the Clean starter kit.
+          # The first start installs Umbraco and the Clean starter kit, then upgrades. /umbraco answers during the
+          # upgrade with a maintenance page, so wait until the runtime reports Run.
           for i in $(seq 1 60); do
-            if curl -ksf -o /dev/null ${{ matrix.url }}/umbraco; then echo "Site is up"; exit 0; fi
+            if curl -ksf ${{ matrix.url }}/umbraco/management/api/v1/server/status | grep -q '"Run"'; then
+              echo "Site is up"
+              # The site's own process (dotnet run starts it as a child), for the tests to capture its state if it hangs.
+              echo "MICRO_SITE_PID=$(pgrep -f 'bin/Debug/net[0-9.]*/${{ matrix.project }}( |$)' | head -1)" >> "$GITHUB_ENV"
+              exit 0
+            fi
             sleep 5
           done
           echo "The site didn't start"; tail -50 "$RUNNER_TEMP/site.log"; exit 1
+      # When the server doesn't answer a save or publish, the tests attach its thread stacks and pending async calls.
+      - name: Install .NET diagnostics tools
+        run: |
+          dotnet tool install -g dotnet-stack
+          dotnet tool install -g dotnet-dump
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
       - name: Install Playwright
         working-directory: tests/e2e
         run: npm ci && npx playwright install --with-deps chromium
@@ -94,8 +106,9 @@ jobs:
         env:
           MICRO_UMBRACO: ${{ matrix.umbraco }}
           MICRO_BASE_URL: ${{ matrix.url }}
-        # One retry: a run straight after install can fail while the site is still building its indexes.
-        run: npx playwright test --retries 1 --trace retain-on-failure
+        run: |
+          echo "Site process: $MICRO_SITE_PID"
+          npx playwright test --retries 1 --trace retain-on-failure
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

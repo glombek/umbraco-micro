@@ -80,15 +80,27 @@ test("Umbraco 17 and 18 Examine search results are cards", async ({ page }) => {
     .locator("uui-table-cell")
     .nth(2);
   await search();
-  // Straight after a fresh install (as in CI) the index doesn't have the starter kit's pages yet: rebuild it.
+  // Straight after a fresh install (as in CI) the index doesn't have the starter kit's pages yet: rebuild it,
+  // and wait for the rebuild to finish, so it doesn't overlap the tests that save and publish.
   if (!(await name.isVisible({ timeout: 3000 }).catch(() => false))) {
+    test.setTimeout(180_000);
+    // The dashboard polls the index every 5 seconds while it rebuilds.
+    const rebuilt = page.waitForResponse(
+      async (r) =>
+        r.request().method() === "GET" &&
+        /\/indexer\/ExternalIndex$/.test(new URL(r.url()).pathname) &&
+        (await r.json()).healthStatus?.status !== "Rebuilding",
+      { timeout: 150_000 },
+    );
+    const started = page.waitForResponse(
+      (r) => r.request().method() === "POST" && /\/indexer\/ExternalIndex\/rebuild$/.test(new URL(r.url()).pathname),
+    );
     await page.getByRole("button", { name: "Rebuild index" }).click();
     const confirm = page.locator("umb-confirm-modal, uui-dialog").getByRole("button", { name: /Rebuild|Confirm|OK/ });
     if (await confirm.first().isVisible({ timeout: 2000 }).catch(() => false)) await confirm.first().click();
-    await expect(async () => {
-      await search();
-      await expect(name).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 45_000 });
+    expect((await started).ok()).toBe(true);
+    await rebuilt;
+    await search();
   }
   await expect(name).toBeVisible();
   await expect(searcher.locator("uui-table-head")).toBeHidden();

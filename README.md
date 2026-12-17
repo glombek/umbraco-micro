@@ -112,11 +112,13 @@ MICRO_UMBRACO=18 MICRO_BASE_URL=https://localhost:5051 npx playwright test
 MICRO_UMBRACO=17 MICRO_BASE_URL=https://localhost:5052 npx playwright test
 ```
 
-`MICRO_UMBRACO` picks the version-specific checks: Search is a workspace on 19 and the Examine Management dashboard on 17 and 18. Run the suite again if the first run straight after a fresh install fails while the site is still building its indexes.
+`MICRO_UMBRACO` picks the version-specific checks: Search is a workspace on 19 and the Examine Management dashboard on 17 and 18. Straight after a fresh install the External index lacks the starter kit's pages; on 17 and 18 the Examine test rebuilds it and waits for the rebuild to finish.
 
 The suite logs in, then checks the phone layout at 390×844 and that desktop at 1280×800 still has core's layout. On the phone it covers the navigator, back and the rail, the drill-down, More, installability, modal stacking, dialogs fitting, renaming and publishing a page, Log Viewer and Search. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
 
-GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite against all three test sites on every push.
+GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite against all three test sites on every push. It waits for each site's runtime to report `Run`, not just for `/umbraco` to answer, which it does with a maintenance page during the first start's upgrade.
+
+Tests that save, publish or sort wait 20 seconds for the server's answer (`answered` in `specs/helpers.ts`). If it doesn't come, the test fails saying so, and, when `MICRO_SITE_PID` names the site's process and `dotnet-stack` and `dotnet-dump` are installed (as in CI), attaches the site's thread stacks (`server-stacks.txt`) and pending async calls (`server-async.txt`) to the test's results.
 
 ## Known gaps
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, section } from './helpers.js';
+import { answered, open, section } from './helpers.js';
 
 /** Opens Sort children for Home, from its … actions in the navigator. */
 async function openSortChildren(page: import('@playwright/test').Page) {
@@ -31,9 +31,8 @@ test('sort children moves items with up and down buttons, and saves the order', 
 	await expect.poll(() => names(dialog)).toEqual(moved);
 	await expect(dialog.getByRole('button', { name: `Move ${original[1]} up` })).toBeDisabled();
 
-	const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && /\/sort$/.test(new URL(r.url()).pathname));
-	await dialog.getByRole('button', { name: 'Sort', exact: true }).click();
-	expect((await saved).ok()).toBe(true);
+	const saved = await answered(page, 'PUT', /\/sort$/, () => dialog.getByRole('button', { name: 'Sort', exact: true }).click());
+	expect(saved.ok()).toBe(true);
 
 	try {
 		dialog = await openSortChildren(page);
@@ -42,8 +41,7 @@ test('sort children moves items with up and down buttons, and saves the order', 
 		// Put it back.
 		await dialog.getByRole('button', { name: `Move ${original[0]} up` }).click();
 		await expect.poll(() => names(dialog)).toEqual(original);
-		const restored = page.waitForResponse((r) => r.request().method() === 'PUT' && /\/sort$/.test(new URL(r.url()).pathname));
-		await dialog.getByRole('button', { name: 'Sort', exact: true }).click();
-		expect((await restored).ok()).toBe(true);
+		const restored = await answered(page, 'PUT', /\/sort$/, () => dialog.getByRole('button', { name: 'Sort', exact: true }).click());
+		expect(restored.ok()).toBe(true);
 	}
 });

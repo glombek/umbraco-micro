@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **CI on Umbraco 17.** A run failed when the server published a page but never answered the request, and the retry's publish hung too. It hasn't happened again and couldn't be reproduced locally, so the suite now records it when it does: tests that save, publish or sort fail after 20 seconds without an answer, and attach the site's thread stacks and pending async calls (CI installs `dotnet-stack` and `dotnet-dump`). The Examine test waits for its index rebuild to finish, so the rebuild no longer overlaps the tests after it, and CI waits for Umbraco to report `Run` before testing, rather than for the maintenance page shown during the first start's upgrade.
 - **Block actions behind a … button.** On phones, a block list row shows one … button instead of its row of actions. The button opens them as a menu above the tab bar, built from the actions the block actually has, so other packages' block actions appear too. Cards take nearly the full row.
 - **Move blocks without dragging.** In a block list's sort mode (Sort mode, in the property's … actions), each row on a phone has up and down buttons. They reorder the blocks as a drag does.
 - **Sort children without dragging.** On phones, each row in Sort children has up and down buttons in place of the drag grip, and shows its date as one small line, so a row takes half the height. The dialog saves the order as it does after a drag.

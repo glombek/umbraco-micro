@@ -6,7 +6,7 @@ Micro is an Umbraco package that replaces the backoffice's chrome on phones (und
 
 - **Repo:** `glombek/umbraco-micro`, moved from `glombot/umbraco-micro`. MIT licence. Work so far is on the branch `claude/micro-barebones`. There is no pull request and no release yet.
 - **CI:** `.github/workflows/ci.yml` packs the package and runs the e2e suite on fresh installs of the Umbraco 17, 18 and 19 test sites.
-- **Last known CI result:** the Umbraco 17 job failed on commit `a9078b0`, and the failing test wasn't identified. Start there: see `docs/BACKLOG.md`.
+- **Last known CI result:** all three jobs passed on `249c2ca`. Umbraco 17 once hung on a publish (`a9078b0`); the tests now capture the server's state if it happens again (`docs/BACKLOG.md`, item 1).
 - **Phones:** nothing has been tried on a real phone. The owner will test from a laptop. All checks so far are Chromium's phone emulation.
 
 ## The owner's decisions so far

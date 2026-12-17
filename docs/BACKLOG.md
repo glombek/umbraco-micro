@@ -2,17 +2,20 @@
 
 Open work, roughly in priority order. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
 
-## 1. CI fails on Umbraco 17 (and maybe 18)
+## 1. Umbraco 17 once hung on a publish in CI
 
-- **Symptom:** the CI run for commit `a9078b0` failed in the Umbraco 17 job. The failing test wasn't identified; read the job's log and its `e2e-umbraco-17` artifact (screenshots and `site.log`). The 18 job's result for that commit isn't known.
-- **Background:**
-  - **Earlier failure, now fixed:** an earlier run (`efbbd71`) failed only "Umbraco 17 and 18 Examine search results are cards". On a fresh install the External index lacks the starter kit's pages. Since `a9078b0` the test rebuilds the index when a search finds nothing, and allows the rebuild 45 seconds.
-  - **Another fixed failure:** commit `521252d`'s block ⋯ menu test expected "Transfer to Library", which only exists on 19. Fixed in `ae36935`.
-  - **Local results:** on a fresh local 17 install the whole suite passed at `a9078b0` (34 passed, 1 skipped).
-- **Likely causes, in order:**
-  - **Timing:** the CI runner is slower than local. The index rebuild may need longer than 45 seconds, or a test may hit a timeout right after install.
-  - **Other fresh-install differences.**
-- **Fix:** fix the cause rather than adding retries. If it's the index, consider waiting for the rebuild to finish (the dashboard shows the document count) instead of polling the search.
+- **What happened:** in the CI run for `a9078b0`, the Umbraco 17 job failed "renames and publishes a page" twice (first try and retry), with test timeouts. The other 33 tests passed, and the 18 and 19 jobs passed. The next run (`249c2ca`) passed on all three.
+  - **The trace:** the browser sent `PUT .../update-and-publish` and never got an answer.
+  - **The site log:** the server logged "Document Features (phone test) ... has been published" 3 seconds after the request, so the work was done and the response never came. On the retry a minute later, the publish request was sent and the server never logged a publish at all. Reads went on working throughout. Later tests that write (Sort children) passed, after the browser contexts holding the hung requests had closed.
+  - **Around the same time:** the Examine test had started an ExternalIndex rebuild about a minute earlier. Umbraco 17 registers its distributed background jobs (scheduled publishing and others) a minute after start, which in CI was 19:07:08, against a publish at 19:08:02.
+- **Not reproduced locally:** fresh 17 installs, publishing every 2 seconds for 2 minutes across the background jobs' start, with an index rebuild just before, and with the site pinned to one CPU. No hang.
+- **Not Micro:** Micro has no server code. The request that hung is core's.
+- **A lead:** after a save, core 17 sends server events to connected backoffice clients over SignalR (`ServerEventSender`, `ServerEventRouter`, and for documents `ServerEventAccessService`, which looks up each connected user). That runs within the request. Each test opens and drops a browser context with its own SignalR connection.
+- **Done so far:**
+  - Tests that save, publish or sort (`answered` in `specs/helpers.ts`) fail after 20 seconds without an answer, and attach `server-stacks.txt` (`dotnet-stack`) and `server-async.txt` (`dotnet-dump` `dumpasync`, which shows awaits that hold no thread). CI installs both tools and sets `MICRO_SITE_PID`.
+  - The Examine test waits for its rebuild to finish, rather than polling the search for 45 seconds, so the rebuild no longer runs into the next tests.
+  - CI waits for `server/status` to report `Run`. `/umbraco` answers 200 with a maintenance page during the first start's upgrade, and a test run started then fails to log in.
+- **Next:** if it happens again, read `server-async.txt` in the job's artifact for the publish request's await chain. If it's core, report it to Umbraco with that chain.
 
 ## 2. Try it on real phones
 

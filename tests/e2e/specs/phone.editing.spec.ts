@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { FEATURES, HOME, modalEdges, open } from "./helpers.js";
+import { FEATURES, HOME, answered, modalEdges, open } from "./helpers.js";
 
 test("renames and publishes a page", async ({ page }) => {
   const url = `section/content/workspace/document/edit/${FEATURES}/invariant`;
@@ -11,15 +11,8 @@ test("renames and publishes a page", async ({ page }) => {
     .first();
   /** Clicks Save and publish and waits for the server to publish (the toast can come and go quickly). */
   const saveAndPublish = async () => {
-    const published = page.waitForResponse(
-      (r) =>
-        r.request().method() === "PUT" &&
-        /\/document\/[^/]+\/(update-and-)?publish$/.test(
-          new URL(r.url()).pathname,
-        ),
-    );
-    await publish.click();
-    expect((await published).ok()).toBe(true);
+    const published = await answered(page, "PUT", /\/document\/[^/]+\/(update-and-)?publish$/, () => publish.click());
+    expect(published.ok()).toBe(true);
   };
 
   try {
