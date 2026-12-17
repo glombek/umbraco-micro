@@ -24,97 +24,136 @@ function readActions(entry: any): Array<MenuItem> {
 	}));
 }
 
+/** The block entry elements Micro gives a … menu: a block list row puts it beside the block, the others in the corner where core's action bar was. */
+const ENTRIES: Array<{ tag: string; beside: boolean }> = [
+	{ tag: 'umb-block-list-entry', beside: true },
+	{ tag: 'umb-block-grid-entry', beside: false },
+	{ tag: 'umb-block-single-entry', beside: false },
+	{ tag: 'umb-rte-block', beside: false },
+];
+
 /**
- * On a phone, a block list row's actions (settings, expose, copy, delete) take a third of the row. Micro
- * hides them behind a … button that opens them as a menu along the bottom of the screen, like the …
- * menus elsewhere. In sort mode the row shows move buttons instead (block-sort-buttons.ts).
+ * On a phone, a block's actions (settings, expose, copy, delete and whatever packages add) take a third of a
+ * block list row, or cover the block in a block grid, a single block or a rich text editor. Micro hides them
+ * behind a … button that opens them as a menu along the bottom of the screen, like the … menus elsewhere.
+ * In sort mode, block list and block grid rows show move buttons instead (block-sort-buttons.ts).
+ *
+ * Each entry's render, `_isSortMode`, `_showActions`, `_name` and its `#actions` bar are what Micro relies on;
+ * an entry that doesn't have them keeps core's action bar.
  */
 export function installBlockActionsMenu() {
-	customElements.whenDefined('umb-block-list-entry').then(() => {
-		const proto = (customElements.get('umb-block-list-entry') as any)?.prototype;
-		if (!proto || typeof proto.render !== 'function') return;
-		const render = proto.render;
-		proto.render = function (this: any) {
-			const block = render.call(this);
-			if (this._isSortMode || !microNarrow.matches || !this._showActions) return block;
-			const items: Array<MenuItem> = this.__microMenuItems ?? [];
-			const onToggle = (event: ToggleEvent) => {
-				this.__microMenuItems = event.newState === 'open' ? readActions(this) : [];
-				this.requestUpdate();
+	for (const { tag, beside } of ENTRIES) {
+		customElements.whenDefined(tag).then(() => {
+			const proto = (customElements.get(tag) as any)?.prototype;
+			if (!proto || typeof proto.render !== 'function') return;
+			const render = proto.render;
+			proto.render = function (this: any) {
+				const block = render.call(this);
+				if (block === nothing || this._isSortMode || !microNarrow.matches || !this._showActions) return block;
+				const more = renderMenu(this);
+				return beside ? html`<div class="micro-block-row">${block}${more}</div>` : html`${block}${more}`;
 			};
-			const choose = (item: MenuItem) => {
-				(this.shadowRoot?.querySelector('#micro-block-menu') as any)?.hidePopover?.();
-				item.run();
-			};
-			return html`<div class="micro-block-row">
-				${block}
-				<uui-button
-					id="micro-block-more"
-					compact
-					label="Actions for ${this._name ?? 'block'}"
-					popovertarget="micro-block-menu">
-					<uui-symbol-more></uui-symbol-more>
-				</uui-button>
-				<uui-popover-container id="micro-block-menu" placement="bottom-end" @toggle=${onToggle}>
-					<div class="micro-menu">
-						${items.length
-							? repeat(
-									items,
-									(item) => item.label,
-									(item) =>
-										html`<uui-menu-item label=${item.label} @click=${() => choose(item)}>
-											${item.icon ? html`<umb-icon slot="icon" name=${item.icon}></umb-icon>` : nothing}
-										</uui-menu-item>`,
-								)
-							: nothing}
-					</div>
-				</uui-popover-container>
-			</div>`;
-		};
-	});
-
-	patchElementStyles(
-		'umb-block-list-entry',
-		css`
-			@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
-				.micro-block-row {
-					display: flex;
-					align-items: center;
-					gap: var(--uui-size-space-1);
-				}
-				.micro-block-row > .umb-block-list__block {
-					display: block;
-					flex: 1;
-					min-width: 0;
-				}
-				/* The bar stays in the page for the menu to click, out of sight. */
-				.micro-block-row #actions {
-					display: none !important;
-				}
-				#micro-block-more {
-					flex: none;
-					--uui-button-height: 44px;
-					width: 40px;
-				}
-				/* A sheet along the bottom, above the tab bar, as Micro's other … menus. */
-				#micro-block-menu {
-					position: fixed !important;
-					inset: auto var(--uui-size-space-3)
-						calc(var(--micro-tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px) + var(--uui-size-space-3))
-						var(--uui-size-space-3) !important;
-					width: auto !important;
-					transform: none !important;
-					margin: 0 !important;
-				}
-				.micro-menu {
-					background: var(--uui-color-surface);
-					border-radius: var(--uui-border-radius-3, 9px);
-					box-shadow: var(--uui-shadow-depth-3);
-					padding: var(--uui-size-space-2) 0;
-					max-height: 70dvh;
-					overflow-y: auto;
-				}
-			}
-		`,
-	);
+		});
+		patchElementStyles(tag, beside ? besideStyles : cornerStyles);
+		patchElementStyles(tag, menuStyles);
+	}
 }
+
+/** The … button and its menu, filled from the block's own action bar each time it opens. */
+function renderMenu(entry: any) {
+	const items: Array<MenuItem> = entry.__microMenuItems ?? [];
+	const onToggle = (event: ToggleEvent) => {
+		entry.__microMenuItems = event.newState === 'open' ? readActions(entry) : [];
+		entry.requestUpdate();
+	};
+	const choose = (item: MenuItem) => {
+		(entry.shadowRoot?.querySelector('#micro-block-menu') as any)?.hidePopover?.();
+		item.run();
+	};
+	return html`<uui-button
+			id="micro-block-more"
+			compact
+			label="Actions for ${entry._name ?? 'block'}"
+			popovertarget="micro-block-menu">
+			<uui-symbol-more></uui-symbol-more>
+		</uui-button>
+		<uui-popover-container id="micro-block-menu" placement="bottom-end" @toggle=${onToggle}>
+			<div class="micro-menu">
+				${items.length
+					? repeat(
+							items,
+							(item) => item.label,
+							(item) =>
+								html`<uui-menu-item label=${item.label} @click=${() => choose(item)}>
+									${item.icon ? html`<umb-icon slot="icon" name=${item.icon}></umb-icon>` : nothing}
+								</uui-menu-item>`,
+						)
+					: nothing}
+			</div>
+		</uui-popover-container>`;
+}
+
+/** A block list row: the block, then the … button beside it. */
+const besideStyles = css`
+	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
+		.micro-block-row {
+			display: flex;
+			align-items: center;
+			gap: var(--uui-size-space-1);
+		}
+		.micro-block-row > .umb-block-list__block {
+			display: block;
+			flex: 1;
+			min-width: 0;
+		}
+		#micro-block-more {
+			flex: none;
+			--uui-button-height: 44px;
+			width: 40px;
+		}
+	}
+`;
+
+/** Block grid, single and rich text blocks: the … button in the block's top right corner, over the block, as core's action bar. */
+const cornerStyles = css`
+	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
+		#micro-block-more {
+			position: absolute;
+			top: var(--uui-size-2);
+			right: var(--uui-size-2);
+			z-index: 2;
+			--uui-button-height: 36px;
+			width: 36px;
+			--uui-button-background-color: var(--uui-color-surface);
+			--uui-button-border-radius: var(--uui-border-radius);
+		}
+	}
+`;
+
+const menuStyles = css`
+	@media ${unsafeCSS(MICRO_NARROW_QUERY)} {
+		/* The bar stays in the page for the menu to click, out of sight. */
+		#actions {
+			display: none !important;
+		}
+		/* A sheet along the bottom, above the tab bar, as Micro's other … menus. */
+		#micro-block-menu {
+			position: fixed !important;
+			inset: auto var(--uui-size-space-3)
+				calc(var(--micro-tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px) + var(--uui-size-space-3))
+				var(--uui-size-space-3) !important;
+			width: auto !important;
+			transform: none !important;
+			margin: 0 !important;
+		}
+		.micro-menu {
+			background: var(--uui-color-surface);
+			border-radius: var(--uui-border-radius-3, 9px);
+			box-shadow: var(--uui-shadow-depth-3);
+			padding: var(--uui-size-space-2) 0;
+			max-height: 70dvh;
+			overflow-y: auto;
+			white-space: normal;
+		}
+	}
+`;

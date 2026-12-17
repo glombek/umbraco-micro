@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { FEATURES, UMBRACO, open } from './helpers.js';
+import { BLOCKS, FEATURES, UMBRACO, open } from './helpers.js';
 
 const blockNames = (page: import('@playwright/test').Page) =>
 	page.locator('umb-block-list-entry').evaluateAll((entries) =>
@@ -24,6 +24,38 @@ test('block list sort mode moves blocks with up and down buttons', async ({ page
 	// Back up again; nothing is saved.
 	await page.locator('umb-block-list-entry').nth(1).getByRole('button', { name: /^Move .* up$/ }).click();
 	await expect.poll(() => blockNames(page)).toEqual(original);
+});
+
+test('block grid sort mode moves blocks with up and down buttons', async ({ page }) => {
+	await open(page, `section/content/workspace/document/edit/${BLOCKS}/invariant`);
+	const property = page.locator('umb-property').filter({ hasText: 'Grid' }).first();
+	await property.locator('umb-property-action-menu uui-button').first().click();
+	await page.locator('umb-property-action-menu').getByText('Sort mode').click();
+
+	const entries = page.locator('umb-block-grid-entry');
+	// Each row's up button names its block.
+	const names = async () =>
+		(await entries.getByRole('button', { name: /^Move .* up$/ }).evaluateAll((buttons) =>
+			buttons.map((b) => b.getAttribute('label') ?? ((b.getRootNode() as ShadowRoot).host as Element | undefined)?.getAttribute('label') ?? ''),
+		)).map(
+			(label) => label!.replace(/^Move | up$/g, ''),
+		);
+	await expect(entries.first().getByRole('button', { name: /^Move .* up$/ })).toBeDisabled();
+	await expect(entries.last().getByRole('button', { name: /^Move .* down$/ })).toBeDisabled();
+	await expect.poll(names).toEqual(['Grid one', 'Grid two', 'Grid three']);
+	await page.keyboard.press('Escape');
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: 'test-results/gridsort.png' });
+	// Each row's buttons are on screen, beside its block.
+	const row = (await entries.first().getByRole('button', { name: /^Move .* down$/ }).boundingBox())!;
+	expect(row.x + row.width).toBeLessThanOrEqual(390);
+
+	await entries.first().getByRole('button', { name: /^Move .* down$/ }).click();
+	await expect.poll(names).toEqual(['Grid two', 'Grid one', 'Grid three']);
+
+	// Back up again; nothing is saved.
+	await entries.nth(1).getByRole('button', { name: /^Move .* up$/ }).click();
+	await expect.poll(names).toEqual(['Grid one', 'Grid two', 'Grid three']);
 });
 
 test("a block's actions are behind one … button, as a menu above the tab bar", async ({ page }) => {

@@ -28,6 +28,11 @@ const GESTURE_MS = 1000;
  * the drill-down row that opened the page whose name field then focuses itself.
  */
 function tapped(field: Element, path: Array<EventTarget>): boolean {
+	// In a rich text editor, a tap on something in the text that isn't text (a block's … button) isn't typing.
+	if (field instanceof HTMLElement && field.isContentEditable) {
+		const target = path.find((node) => node instanceof HTMLElement) as HTMLElement | undefined;
+		if (!target?.isContentEditable) return false;
+	}
 	const root = field.getRootNode();
 	if (!(root instanceof ShadowRoot)) return path.includes(field);
 	return path.some((node) => node === root.host || (node instanceof Node && node.getRootNode() === root && node.contains(field)));

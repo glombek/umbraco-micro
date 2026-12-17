@@ -39,11 +39,11 @@ Everything has been checked in Chromium's phone emulation only. The owner will t
   - that `/tmp/umbraco.log` shows `Now listening`;
   - that sign-in works through port forwarding. It was simulated locally with forwarded headers and worked.
 
-## 4. Block grids, single blocks and blocks in rich text
+## 4. Block grid areas
 
-- **Today:** block lists show a ⋯ menu instead of their action row, and up/down buttons in sort mode (`blocks/`).
-- **Gap:** `umb-block-grid-entry`, `umb-block-single-entry` and `umb-rte-block` still show their action rows, and sort only by dragging.
-- **How:** give them the same treatment. Build the menu from the rendered `umb-block-action`s, never a fixed list, because packages add and remove block actions. Block grid sorting has areas and columns, so moving up and down needs thought.
+- **Today:** block lists, block grids, single blocks and blocks in rich text show a ⋯ menu instead of their action row (`blocks/`). Lists and grids have up/down buttons in sort mode; a grid's blocks move within their own area.
+- **Gap:** moving a grid block into or out of an area, and resizing it (column and row span), still drag. Nested blocks inside areas haven't been looked at on a phone.
+- **Test content:** the test sites seed a "Blocks" page (`src/TestSiteContent`). Add a grid block type with areas to it to work on this.
 
 ## 5. Document type designer and other drag-to-sort lists
 
@@ -55,7 +55,7 @@ Everything has been checked in Chromium's phone emulation only. The owner will t
 
 - **Settings and the More tab:** on Settings, the More tab shows as active, because Settings isn't pinned to the tab bar. It's arguably correct; consider showing the current section's name.
 - **Name field focus ring:** a document's name field focuses itself when it opens, so its focus ring shows on phones. The keyboard doesn't open.
-- **Typing in other editors:** typing in a rich text editor and the code editor hasn't been checked against the "only a tapped field counts" rule in `shell/typing.ts`.
+- **Typing in other editors:** tapping a rich text editor's text hides the tab bar, and tapping a block's ⋯ in it doesn't (tested). The code editor hasn't been checked against the "only a tapped field counts" rule in `shell/typing.ts`.
 - **Long footers:** they still wrap at 360px with Close, or with long labels (README known gaps).
 - **Other packages' tables:** tables built with `uui-table` rather than `umb-table` aren't cards.
 

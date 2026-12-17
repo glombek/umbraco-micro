@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Block grids, single blocks and blocks in rich text get the … menu.** On phones, their action bar is one … button in the block's top right corner, opening the block's actions as a menu above the tab bar, as block list rows do. A block grid's sort mode has up and down buttons, moving a block within its area. Tapping a block's … in a rich text editor no longer hides the tab bar as if you were typing.
+- The test sites create a page (Blocks) with a block grid, a single block and a rich text editor with blocks, for the e2e tests, as Clean has none of them.
 - **CI on Umbraco 17.** A run failed when the server published a page but never answered the request, and the retry's publish hung too. It hasn't happened again and couldn't be reproduced locally, so the suite now records it when it does: tests that save, publish or sort fail after 20 seconds without an answer, and attach the site's thread stacks and pending async calls (CI installs `dotnet-stack` and `dotnet-dump`). The Examine test waits for its index rebuild to finish, so the rebuild no longer overlaps the tests after it, and CI waits for Umbraco to report `Run` before testing, rather than for the maintenance page shown during the first start's upgrade.
 - **Block actions behind a … button.** On phones, a block list row shows one … button instead of its row of actions. The button opens them as a menu above the tab bar, built from the actions the block actually has, so other packages' block actions appear too. Cards take nearly the full row.
 - **Move blocks without dragging.** In a block list's sort mode (Sort mode, in the property's … actions), each row on a phone has up and down buttons. They reorder the blocks as a drag does.

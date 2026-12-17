@@ -40,6 +40,7 @@ Micro is an Umbraco package that replaces the backoffice's chrome on phones (und
   - **19:** `src/Umbraco.Community.Micro.TestSite`. Run with `ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://localhost:5050`. `bash .devcontainer/start.sh` does the same in the background, logging to `/tmp/umbraco.log`.
   - **18 and 17:** `...TestSite18` and `...TestSite17` sign in over HTTPS only. Run them on `https://localhost:5051` and `https://localhost:5052` with a dev certificate (`dotnet dev-certs https`).
   - **Fresh database:** delete `umbraco/Data` in a site to get a fresh install, as CI has.
+  - **Test content:** Clean has no block grid, single block or blocks in rich text, so `src/TestSiteContent/MicroTestContent.cs` (linked into all three sites) creates a "Blocks" page with them, with fixed keys, once the runtime reaches Run. Tests open it as `BLOCKS` (`tests/e2e/specs/helpers.ts`). Add to it rather than editing Clean's pages.
 - **E2E suite:** `tests/e2e` (Playwright, Chromium):
   - 19: `npx playwright test --trace off`;
   - 18: `MICRO_UMBRACO=18 MICRO_BASE_URL=https://localhost:5051 ...`;
