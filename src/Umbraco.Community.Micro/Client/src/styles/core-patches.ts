@@ -269,6 +269,25 @@ export function patchCoreStyles() {
 		`,
 	);
 
+	// Global search: the search types are one row that scrolls sideways, as the log level chips do,
+	// instead of four rows above the results.
+	patchElementStyles(
+		'umb-search-modal',
+		css`
+			@media ${narrow} {
+				#search-providers {
+					flex-wrap: nowrap;
+					overflow-x: auto;
+					scrollbar-width: none;
+					overscroll-behavior-x: contain;
+				}
+				.search-provider {
+					flex: none;
+				}
+			}
+		`,
+	);
+
 	// Info and details views lay out as content plus a 350px column; on a phone, one column.
 	const singleColumn = css`
 		@media ${narrow} {

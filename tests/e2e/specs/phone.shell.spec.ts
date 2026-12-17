@@ -51,6 +51,17 @@ test('More lists every section and switches to it', async ({ page }) => {
 	await expect(sheet).toBeHidden();
 });
 
+test("global search's types are one row that scrolls", async ({ page }) => {
+	await open(page, 'section/content');
+	await page.locator('umb-micro-tab-bar button.tab').last().click();
+	await page.locator('umb-micro-tab-bar #sheet umb-search-header-app uui-button').click();
+	const types = page.locator('umb-search-modal .search-provider');
+	await expect(types.first()).toBeVisible();
+	const tops = await types.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+	expect(tops.length).toBeGreaterThan(3);
+	expect(new Set(tops).size).toBe(1);
+});
+
 test('can be added to the home screen as an app', async ({ page }) => {
 	await open(page, 'section/content');
 	const href = await page.locator('link[rel="manifest"]').getAttribute('href');
