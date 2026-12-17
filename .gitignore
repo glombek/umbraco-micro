@@ -5,3 +5,7 @@ node_modules/
 *.user
 # Built by the client build (npm run build / dotnet build)
 src/Umbraco.Community.Micro/wwwroot/App_Plugins/
+
+# Screenshot tools: sign-in state and scratch shots
+tools/.state.json
+tools/shots/

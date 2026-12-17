@@ -58,6 +58,10 @@ The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and ne
 | Table cards | Narrow-only styles turn `umb-table`'s rows into grids. The column names come from a `data-label` on each cell, which core doesn't set, so Micro replaces the element's internal `_renderRowCell` with a copy that adds it. | `tables/table-cards.ts` |
 | Home screen app | The entry point adds a manifest link, an Apple touch icon, a theme colour and the Apple web app meta tags to the page's head. The manifest's start URL and scope are `/umbraco/`. | `web-app/install-web-app.ts`, `Client/public/manifest.json` |
 | Log Viewer search, Search indexes | A `Umbraco.Community.Micro.Condition.Screen` condition (narrow or wide) re-evaluates on resize. Core's `Umb.WorkspaceView.LogViewer.Search` and `Umb.CollectionView.SearchIndex.Table` get a wide-only condition, and Micro registers its own view under the same workspace or collection, with the same path, as narrow-only. Core's block Edit action (`Umb.BlockAction.EditContent`) gets the wide-only condition too. | `bundle.manifests.ts`, `conditions/`, `log-viewer/`, `search/` |
+| Block lists | Micro wraps `umb-block-list-entry`'s `render`. Outside sort mode it hides core's action bar (left in the page) and adds a … button whose menu is built, when opened, from the `umb-block-action` buttons the bar actually rendered; each item clicks the original. In sort mode it adds up and down buttons that reorder through `UMB_BLOCK_LIST_ENTRIES_CONTEXT` (`getLayouts` / `setLayouts`). | `blocks/` |
+| Sort children | Micro wraps `umb-table`'s `_renderRowCheckboxCell`: in a sortable table on a phone, the grip becomes up and down buttons that set the table's `items` and fire the same `sorted` event a drag does. | `tables/table-cards.ts` |
+| Tab bar while typing | Focus and pointer listeners on the document mark `<umb-backoffice>` and the tab bar with `micro-typing` while a text field that was tapped has focus on a touch screen; CSS hides the bar and gives the main area its height. | `shell/typing.ts` |
+| Empty footers | `umb-workspace-footer` gets `micro-empty` when it has no workspace actions and nothing slotted, and is hidden on phones. | `footer/empty-footer.ts` |
 
 Everything Micro changes is wrapped in the narrow media query (under 800px wide or under 500px tall) or the narrow condition, so desktop is core's backoffice. The one exception is showing hover-only actions, which is wrapped in `(hover: none)` instead and so also applies to touch-only tablets at any width.
 
@@ -116,7 +120,7 @@ GitHub Actions (`.github/workflows/ci.yml`) packs the package and runs the suite
 
 ## Known gaps
 
-This is a few hours' work, so expect rough edges:
+This is a few hours' work, so expect rough edges. Open work is in [`docs/BACKLOG.md`](docs/BACKLOG.md).
 
 - **The top level is still core's tree.** The drill-down starts at the first chevron you tap. The section's top level is core's sidebar with taller rows, and opening an item there expands the tree inline to show where you are. Pickers inside modals still expand inline too, with the larger chevron.
 - **It depends on core internals.** The header, `umb-app`'s min-width and the editor fixes reach into core's shadow DOM markup, and the log viewer context is found by its token's alias, because the token isn't exported. A minor Umbraco release could break any of these. Every selector is narrow-only, so a break degrades to core's layout rather than to a broken desktop.

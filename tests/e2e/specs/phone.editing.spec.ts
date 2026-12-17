@@ -229,3 +229,13 @@ test("the tab bar steps aside while typing, and the editor takes its place", asy
   await expect(tabBar).toBeVisible();
   await expect.poll(async () => (await main.boundingBox())!.height).toBe(before);
 });
+
+test("opening a page with a tap keeps the tab bar, though its name field takes focus", async ({ page }) => {
+  await open(page, "section/content");
+  await page.locator("umb-micro-section #caret-button").first().click();
+  await page.locator("umb-micro-drill li", { hasText: "Features" }).locator("button.open").click();
+  await expect(page).toHaveURL(/workspace\/document\/edit\//);
+  await expect(page.locator("#name-input input").first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.locator("umb-micro-tab-bar")).toBeVisible();
+});
