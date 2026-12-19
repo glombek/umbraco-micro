@@ -1,0 +1,47 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "Title": "Umbraco Micro",
+  "Category": "Editor Tools",
+  "PackageType": "Package",
+  "LicenseTypes": ["Free"],
+  "Tags": ["mobile", "phone", "backoffice", "responsive", "editors"],
+  "DocumentationUrl": "https://github.com/glombek/umbraco-micro#readme",
+  "IssueTrackerUrl": "https://github.com/glombek/umbraco-micro/issues",
+  "AuthorDetails": {
+    "SyncContributorsFromRepository": true
+  },
+  "Screenshots": [
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/1-navigator.png",
+      "Caption": "Settings navigator"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/7-drill.png",
+      "Caption": "Drilling into Document Types › Pages"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/2-more.png",
+      "Caption": "The More sheet"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/3-editor.png",
+      "Caption": "Content editor"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/4-modals.png",
+      "Caption": "Stacked modals"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/5-logs.png",
+      "Caption": "Log Viewer search"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/6-indexes.png",
+      "Caption": "Search indexes"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/glombek/umbraco-micro/refs/heads/claude/micro-barebones/docs/screenshots/8-media.png",
+      "Caption": "Media grid"
+    }
+  ]
+}

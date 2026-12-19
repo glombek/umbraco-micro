@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Umbraco Marketplace listing details.** `umbraco-marketplace.json` gives the listing its category (Editor Tools), tags, documentation and issue links, and the README's screenshots.
+- **Releases take their version from the tag.** Pushing `v1.2.3` sets the version in the NuGet package, both `umbraco-package.json` files and the client's `package.json`. The repo keeps `0.0.0-dev`.
+
 ## 0.1.0 (2026-12-19)
 
 The first release: a phone-sized backoffice for Umbraco 17, 18 and 19.

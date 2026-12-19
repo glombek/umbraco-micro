@@ -1,7 +1,7 @@
 {
   "id": "Umbraco.Community.Micro.Login",
   "name": "Umbraco Micro (login)",
-  "version": "0.1.0",
+  "version": "0.0.0-dev",
   "allowPublicAccess": true,
   "extensions": [
     {
