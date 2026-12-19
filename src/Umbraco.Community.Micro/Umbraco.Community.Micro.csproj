@@ -12,6 +12,7 @@
     <PackageId>Umbraco.Community.Micro</PackageId>
     <Product>Umbraco.Community.Micro</Product>
     <Title>Umbraco Micro</Title>
+    <Authors>Joe Glombek</Authors>
     <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals with a strip of each layer showing. For Umbraco 17, 18 and 19.</Description>
     <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
     <!-- The release workflow sets the version from the tag. -->
