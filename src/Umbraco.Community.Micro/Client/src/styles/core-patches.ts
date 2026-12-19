@@ -1051,4 +1051,17 @@ export function patchCoreStyles() {
 			}
 		`,
 	);
+
+	// The sign-in view shown when a session times out pads its layout on the left only, for the desktop's
+	// side image, which is hidden below 900px, so on a phone the form sat off-centre.
+	patchElementStyles(
+		'umb-auth-view',
+		css`
+			@media ${narrow} {
+				#layout {
+					padding: 0;
+				}
+			}
+		`,
+	);
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The timed-out sign-in screen is centred.** Core pads its layout on the left for the desktop's side image, which phones don't show, so the form sat 32px right of centre.
 - **No zooming into text fields on iPhone.** Safari on iOS zoomed the page in whenever a text field under 16px got focus, on the login screen and in the editors. Micro now sets the viewport's maximum scale to 1 on iOS only, which stops that zoom and still allows pinch zoom. It runs from a second, public package (`App_Plugins/Umbraco.Community.Micro.Login`), so it loads on the login screen too. Other browsers don't zoom on focus, so their viewport is left alone.
 - **Collections open as collections.** In the drill-down, the chevron of a document whose type has a collection (Blog) opens its Collection view, with core's filter, paging and views, instead of listing its children. Core's own tree does the same.
 - **The tab bar is spaced like a phone's.** Icons (20px) sit near the top with their labels just under them, rather than bunched in the middle, and the current section has a soft pill behind its icon instead of a marker on the bar's top edge.

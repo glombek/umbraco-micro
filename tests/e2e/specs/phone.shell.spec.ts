@@ -138,3 +138,16 @@ test('the tab bar shows the current section with a pill behind its icon, icons o
 		expect(barBox.y + barBox.height - (label.y + label.height)).toBeGreaterThanOrEqual(2);
 	}
 });
+
+test('the timed-out sign-in screen is centred', async ({ page }) => {
+	await open(page, 'section/content');
+	// Time the page out. That forgets the session in this page only; the server's sign-in stays valid.
+	await section(page).evaluate(async (host: any) => {
+		const { UMB_AUTH_CONTEXT } = await import('@umbraco-cms/backoffice/auth' as any);
+		(await host.getContext(UMB_AUTH_CONTEXT)).timeOut();
+	});
+	const content = page.locator('umb-auth-view #content');
+	await expect(content).toBeVisible();
+	const box = (await content.boundingBox())!;
+	expect(Math.abs(box.x - (390 - box.x - box.width))).toBeLessThanOrEqual(2);
+});
