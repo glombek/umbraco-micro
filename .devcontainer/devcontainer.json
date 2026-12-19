@@ -1,7 +1,7 @@
 {
   // Runs the Umbraco 19 test site in a GitHub codespace, so it can be tried
   // from a phone's browser. Sign in at /umbraco as admin@example.com with
-  // the password MicroTest1234!
+  // the password 1234567890
   "name": "Umbraco Micro",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {

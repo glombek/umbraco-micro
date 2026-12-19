@@ -74,7 +74,7 @@ The repo has a dev container that runs the Umbraco 19 test site in a GitHub code
 1. On GitHub, open the repo, pick the branch, then **Code → Codespaces → Create codespace**.
 2. Wait for the build, about five minutes the first time. The site then installs Umbraco and the Clean starter kit on its own.
 3. Open the **Ports** tab (or the codespace's URL with port 5050), open port 5050, and add `/umbraco`.
-4. Sign in as `admin@example.com` with the password `MicroTest1234!`.
+4. Sign in as `admin@example.com` with the password `1234567890`.
 
 The port is private: only you, signed in to GitHub, can open it. Stop the codespace when you're done, as it counts against your Codespaces hours.
 
@@ -93,7 +93,7 @@ dotnet run --project src/Umbraco.Community.Micro.TestSite18 --no-launch-profile 
 dotnet run --project src/Umbraco.Community.Micro.TestSite17 --no-launch-profile --urls https://localhost:5052
 ```
 
-The test site uses SQLite, installs unattended, and imports the [Clean starter kit](https://github.com/prjseal/Clean) on first run. Log in with `admin@example.com` / `MicroTest1234!`; these are local test credentials from `appsettings.Development.json`. To see the phone layout, use your browser's device toolbar at a phone width.
+The test site uses SQLite, installs unattended, and imports the [Clean starter kit](https://github.com/prjseal/Clean) on first run. Log in with `admin@example.com` / `1234567890`; these are local test credentials from `appsettings.Development.json`. To see the phone layout, use your browser's device toolbar at a phone width.
 
 `dotnet build` builds the client (`src/Umbraco.Community.Micro/Client`) with npm whenever its sources change. While working on the client, run `npm run watch` in that folder; the running site picks up the rebuilt files.
 

@@ -36,7 +36,7 @@ Micro is an Umbraco package that replaces the backoffice's chrome on phones (und
   - The client lives in `src/Umbraco.Community.Micro/Client`; build it with `npm ci && npm run build`.
   - Output goes to `src/Umbraco.Community.Micro/wwwroot/App_Plugins/`, which is gitignored, so a fresh clone must build it.
   - `npx tsc --noEmit -p .` type-checks.
-- **Test sites:** they use SQLite and install unattended with the Clean starter kit on first run. Sign in as `admin@example.com` / `MicroTest1234!` (local test credentials in `appsettings.Development.json`).
+- **Test sites:** they use SQLite and install unattended with the Clean starter kit on first run. Sign in as `admin@example.com` / `1234567890` (local test credentials in `appsettings.Development.json`).
   - **19:** `src/Umbraco.Community.Micro.TestSite`. Run with `ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://localhost:5050`. `bash .devcontainer/start.sh` does the same in the background, logging to `/tmp/umbraco.log`.
   - **18 and 17:** `...TestSite18` and `...TestSite17` sign in over HTTPS only. Run them on `https://localhost:5051` and `https://localhost:5052` with a dev certificate (`dotnet dev-certs https`).
   - **Fresh database:** delete `umbraco/Data` in a site to get a fresh install, as CI has.
