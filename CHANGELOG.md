@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- **A new icon, closer to Umbraco's logo.** A white µ in Lato Bold, the font of umbraco.com and the backoffice, whose stems are about as thick as the U in Umbraco's logo, in a navy circle like that logo's, replacing the serif µ on a rounded square. The home screen icons match; on iOS and Android they fill the square, which the phone crops to its own shape. `node tools/icons.cjs` renders every PNG from `icon.svg`.
+## 0.1.1 (2026-12-19)
 
+- **A new icon, closer to Umbraco's logo.** A white µ in Lato Bold, the font of umbraco.com and the backoffice, whose stems are about as thick as the U in Umbraco's logo, in a navy circle like that logo's, replacing the serif µ on a rounded square. The home screen icons match; on iOS and Android they fill the square, which the phone crops to its own shape. `node tools/icons.cjs` renders every PNG from `icon.svg`.
+- **The NuGet package names its author,** Joe Glombek, rather than its package ID.
 - **Umbraco Marketplace listing details.** `umbraco-marketplace.json` gives the listing its category (Editor Tools), tags, documentation and issue links, and the README's screenshots.
 - **Releases take their version from the tag.** Pushing `v1.2.3` sets the version in the NuGet package, both `umbraco-package.json` files and the client's `package.json`. The repo keeps `0.0.0-dev`.
 
