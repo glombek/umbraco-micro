@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 (2026-12-19)
+
+The first release: a phone-sized backoffice for Umbraco 17, 18 and 19.
+
 - **The timed-out sign-in screen is centred.** Core pads its layout on the left for the desktop's side image, which phones don't show, so the form sat 32px right of centre.
 - **No zooming into text fields on iPhone.** Safari on iOS zoomed the page in whenever a text field under 16px got focus, on the login screen and in the editors. Micro now sets the viewport's maximum scale to 1 on iOS only, which stops that zoom and still allows pinch zoom. It runs from a second, public package (`App_Plugins/Umbraco.Community.Micro.Login`), so it loads on the login screen too. Other browsers don't zoom on focus, so their viewport is left alone.
 - **Collections open as collections.** In the drill-down, the chevron of a document whose type has a collection (Blog) opens its Collection view, with core's filter, paging and views, instead of listing its children. Core's own tree does the same.
@@ -47,11 +51,6 @@
 - Modal headlines keep the header's height when their tabs wrap below, as in Add content.
 - A media item's file field no longer runs off screen; core gives it a 400px minimum width.
 - Drill-down levels stop listening for tree changes once they close.
-
-## 0.2.0-alpha
-
-Phone navigation and the rest of the backoffice's chrome, so that more than the editors fits a phone.
-
 - **Drill-down navigator.** A tree item's expand chevron is a 48px target on the right of its row, and opens the item's children as a screen of their own, with an up button. Rows keep their … and + actions. The open item is highlighted, unpublished documents are dimmed and protected ones show a lock. Lists load 50 at a time and reload after create, delete, move or sort. In an editor, back names the level you came from and returns to it.
 - **Pinned tabs.** Pin up to four sections from the More sheet to choose the tab bar's tabs. Pins are kept in the browser.
 - **Menus are sheets.** Dropdown menus, such as the … entity actions, open along the bottom of the screen above the tab bar.
@@ -62,11 +61,6 @@ Phone navigation and the rest of the backoffice's chrome, so that more than the 
 - **Sideways phones.** Screens under 500px tall get the phone layout too, with an icon-only tab bar and shorter headers.
 - **Add to Home Screen.** A web app manifest, µ icons and a theme colour, so the backoffice can be installed and opens standalone.
 - **Tests.** The Playwright suite covers the drill-down, pins, menus, dialogs, tables and installability, and waits on the publish request rather than its toast.
-
-## 0.1.0-alpha
-
-The barebones phone layout for Umbraco 19.
-
 - Bottom tab bar with a More sheet in place of the header.
 - Navigator and editor screens for every core section, with back and a rail to the open editor.
 - Sidebar modals stack from the right with a 10px strip of each layer showing.

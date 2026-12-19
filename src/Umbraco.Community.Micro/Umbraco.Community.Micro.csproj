@@ -14,11 +14,11 @@
     <Title>Umbraco Micro</Title>
     <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals with a strip of each layer showing. For Umbraco 17, 18 and 19.</Description>
     <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
-    <Version>0.2.0-alpha</Version>
+    <Version>0.1.0</Version>
     <PackageIcon>icon.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/glombot/umbraco-micro</RepositoryUrl>
+    <RepositoryUrl>https://github.com/glombek/umbraco-micro</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

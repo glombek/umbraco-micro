@@ -42,7 +42,7 @@ Status: **barebones, for Umbraco 17, 18 and 19.** It works end to end, with roug
 ## Install
 
 ```
-dotnet add package Umbraco.Community.Micro --prerelease
+dotnet add package Umbraco.Community.Micro
 ```
 
 The package is client-only. It adds `App_Plugins/Umbraco.Community.Micro` and needs no configuration or server code. It supports Umbraco 17 and 18 (.NET 10) and 19 (.NET 11); the same client bundle runs on all three.

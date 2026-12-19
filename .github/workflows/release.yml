@@ -1,0 +1,69 @@
+name: Release
+
+# Push a tag such as v0.1.0. The tag must match <Version> in the project file.
+on:
+  push:
+    tags: ['v*']
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  release:
+    name: Pack, publish to NuGet and create the GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+      id-token: write # NuGet trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Umbraco.Community.Micro/Client/package-lock.json
+
+      - name: Check the tag matches the project version
+        id: version
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Umbraco.Community.Micro/Umbraco.Community.Micro.csproj)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the project version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the client
+        working-directory: src/Umbraco.Community.Micro/Client
+        run: npm ci && npm run build
+      - name: Pack
+        run: dotnet pack src/Umbraco.Community.Micro -c Release -o artifacts
+
+      # Trusted publishing: nuget.org trusts this repository and workflow file, and swaps the job's OIDC
+      # token for a short-lived API key. NUGET_USER is the nuget.org account that owns the policy.
+      - name: Sign in to NuGet
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push to NuGet
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Release notes from the changelog
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '
+            $0 ~ "^## " v "( |$)" { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg --title "$GITHUB_REF_NAME" --notes-file notes.md
