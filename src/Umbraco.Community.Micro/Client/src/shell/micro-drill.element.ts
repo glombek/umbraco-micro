@@ -41,6 +41,22 @@ export function treeItemIcon(item: any): string {
 	);
 }
 
+/**
+ * A document whose type has a collection. Core's tree opens its Collection view, which can filter and
+ * page, rather than listing its children.
+ */
+export function opensCollection(item: any): boolean {
+	return item?.entityType === 'document' && item.noAccess !== true && !!(item.contentType ?? item.documentType)?.collection;
+}
+
+/** The workspace path that opens a document on its Collection view. */
+export function collectionHref(sectionName: string, item: any): string {
+	return (
+		UMB_WORKSPACE_EDIT_PATH_PATTERN.generateAbsolute({ sectionName, entityType: item.entityType, unique: item.unique }) +
+		'?openCollection=true'
+	);
+}
+
 /** A document with no published variant, shown dimmed as core's tree does. */
 function isDraft(item: any): boolean {
 	const variants: Array<any> = item?.variants ?? [];
@@ -247,12 +263,15 @@ export class UmbMicroDrillElement extends UmbLitElement {
 			</button>
 			<umb-entity-actions-table-column-view
 				.value=${{ entityType: item.entityType, unique: item.unique, name }}></umb-entity-actions-table-column-view>
-			${item.hasChildren
+			${item.hasChildren || opensCollection(item)
 				? html`<button
 						type="button"
 						class="drill"
 						aria-label="Show items in ${name}"
-						@click=${() => this.dispatchEvent(new MicroDrillEvent(item))}>
+						@click=${() =>
+							opensCollection(item)
+								? history.pushState(null, '', collectionHref(this.sectionPathname, item))
+								: this.dispatchEvent(new MicroDrillEvent(item))}>
 						<uui-icon name="icon-navigation-right"></uui-icon>
 					</button>`
 				: html`<span class="drill" aria-hidden="true"></span>`}

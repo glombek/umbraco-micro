@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **No zooming into text fields on iPhone.** Safari on iOS zoomed the page in whenever a text field under 16px got focus, on the login screen and in the editors. Micro now sets the viewport's maximum scale to 1 on iOS only, which stops that zoom and still allows pinch zoom. It runs from a second, public package (`App_Plugins/Umbraco.Community.Micro.Login`), so it loads on the login screen too. Other browsers don't zoom on focus, so their viewport is left alone.
+- **Collections open as collections.** In the drill-down, the chevron of a document whose type has a collection (Blog) opens its Collection view, with core's filter, paging and views, instead of listing its children. Core's own tree does the same.
 - **The tab bar is spaced like a phone's.** Icons (20px) sit near the top with their labels just under them, rather than bunched in the middle, and the current section has a soft pill behind its icon instead of a marker on the bar's top edge.
 - **Editor headers look like a phone app's.** The name field fills the header's row and is 44px tall, beside a 44px …. The views (Content, Info, Overview, Search...) are a segmented control on a row of their own instead of icon-only tabs squeezed beside the name, with labels and no underline. Text boxes everywhere are 44px tall on phones.
 - **A block list's … is part of the block.** It sits inside the card at its right end, as a 44px target, instead of beside it, and the card fills the row, so names and descriptions get more room.

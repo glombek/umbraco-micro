@@ -2,7 +2,14 @@ import { UmbDefaultSectionElement } from '@umbraco-cms/backoffice/section';
 import { css, customElement, html, nothing, repeat, state } from '@umbraco-cms/backoffice/external/lit';
 import { UMB_TREE_CONTEXT } from '@umbraco-cms/backoffice/tree';
 import { onNarrowChange, onRouteChange } from '../narrow.js';
-import { MicroDrillEvent, treeItemIcon, treeItemName, type MicroDrillLevel } from './micro-drill.element.js';
+import {
+	collectionHref,
+	MicroDrillEvent,
+	opensCollection,
+	treeItemIcon,
+	treeItemName,
+	type MicroDrillLevel,
+} from './micro-drill.element.js';
 import './micro-drill.element.js';
 
 /**
@@ -97,7 +104,8 @@ export class UmbMicroSectionElement extends UmbDefaultSectionElement {
 			if (!host?.getContext) return;
 			e.stopPropagation();
 			e.preventDefault();
-			this.#drillInto(host);
+			if (opensCollection(host._item)) history.pushState(null, '', collectionHref(this.#sectionPathname, host._item));
+			else this.#drillInto(host);
 		},
 	};
 

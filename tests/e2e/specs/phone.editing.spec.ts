@@ -97,8 +97,9 @@ test("picked items show Remove without hovering", async ({ page }) => {
   await page.locator("umb-section-sidebar #caret-button").first().click(); // Home
   const drill = page.locator("umb-micro-drill");
   await drill.locator("li", { hasText: "Blog" }).locator(".drill").click();
-  await expect(drill.locator("h2")).toHaveText("Blog");
-  await drill.locator("li .open").first().click();
+  // Blog is a collection, so its chevron opens its Collection view.
+  await page.locator("umb-collection uui-card-content-node").first().click();
+  await expect(page).not.toHaveURL(/view\/collection/);
   await expect(
     page.locator("umb-content-workspace-view-edit uui-tab:visible").first(),
   ).toBeVisible();

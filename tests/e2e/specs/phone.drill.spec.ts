@@ -53,3 +53,11 @@ test('the … actions open as a sheet above the tab bar, and run', async ({ page
 	await page.locator('umb-entity-action-list').filter({ visible: true }).getByText('Sort children').click();
 	await expect(page.getByRole('heading', { name: 'Sort children' })).toBeVisible();
 });
+
+test('the chevron of a document with a collection opens its Collection view, which can filter', async ({ page }) => {
+	await open(page, 'section/content');
+	await section(page).locator('#caret-button').first().click();
+	await drill(page).locator('li', { hasText: 'Blog' }).locator('.drill').click();
+	await expect(page).toHaveURL(/workspace\/document\/edit\/[^/]+\/.*view\/collection/);
+	await expect(section(page).locator('umb-collection-filter-field input')).toBeVisible();
+});

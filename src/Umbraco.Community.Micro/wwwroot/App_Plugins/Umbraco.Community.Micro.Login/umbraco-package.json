@@ -1,0 +1,14 @@
+{
+  "id": "Umbraco.Community.Micro.Login",
+  "name": "Umbraco Micro (login)",
+  "version": "0.2.0",
+  "allowPublicAccess": true,
+  "extensions": [
+    {
+      "name": "Umbraco Micro Viewport",
+      "alias": "Umbraco.Community.Micro.Viewport",
+      "type": "appEntryPoint",
+      "js": "/App_Plugins/Umbraco.Community.Micro/viewport.js"
+    }
+  ]
+}
