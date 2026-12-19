@@ -80,6 +80,25 @@ test('can be added to the home screen as an app', async ({ page }) => {
 	expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
 });
 
+test('home screen icons fill the square the phone crops; the others are circles', async ({ page }) => {
+	await open(page, 'section/content');
+	const cornerAlpha = (src: string) =>
+		page.evaluate(async (src) => {
+			const img = new Image();
+			img.src = src;
+			await img.decode();
+			const canvas = new OffscreenCanvas(img.width, img.height);
+			const context = canvas.getContext('2d')!;
+			context.drawImage(img, 0, 0);
+			return context.getImageData(1, 1, 1, 1).data[3];
+		}, src);
+	const touch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+	expect(await cornerAlpha(touch!)).toBe(255);
+	const base = touch!.replace(/[^/]*$/, '');
+	expect(await cornerAlpha(base + 'icon-maskable-512.png')).toBe(255);
+	expect(await cornerAlpha(base + 'icon-512.png')).toBe(0);
+});
+
 test('sections pinned in More get tabs, and stay pinned', async ({ page }) => {
 	await open(page, 'section/content');
 	await page.evaluate(() => localStorage.removeItem('umbraco-micro:pinned-sections'));
