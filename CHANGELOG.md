@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **A new icon, closer to Umbraco's logo.** A white sans-serif µ in a navy circle, replacing the serif µ on a rounded square. The home screen icons match; on iOS and Android they fill the square, which the phone crops to its own shape. `node tools/icons.cjs` renders every PNG from `icon.svg`.
+- **A new icon, closer to Umbraco's logo.** A white µ in a navy circle, drawn like the U in Umbraco's logo (a wide, flat bowl, arms leaning slightly out, square ends), replacing the serif µ on a rounded square. The home screen icons match; on iOS and Android they fill the square, which the phone crops to its own shape. `node tools/icons.cjs` renders every PNG from `icon.svg`.
 
 - **Umbraco Marketplace listing details.** `umbraco-marketplace.json` gives the listing its category (Editor Tools), tags, documentation and issue links, and the README's screenshots.
 - **Releases take their version from the tag.** Pushing `v1.2.3` sets the version in the NuGet package, both `umbraco-package.json` files and the client's `package.json`. The repo keeps `0.0.0-dev`.

@@ -11,7 +11,7 @@ Micro is an Umbraco package that replaces the backoffice's chrome on phones (und
 
 ## The owner's decisions so far
 
-- **Name and branding:** package `Umbraco.Community.Micro`; the icon is a white sans-serif µ, drawn as strokes, in a navy (`#1b264f`) circle, like Umbraco's logo (`icon.svg`; `node tools/icons.cjs` renders `icon.png` and the home screen icons from it). The tab bar's More tab uses an ellipsis, not µ.
+- **Name and branding:** package `Umbraco.Community.Micro`; the icon is a white µ drawn like the U in Umbraco's logo (a custom drawing, not a font), in a navy (`#1b264f`) circle (`icon.svg`; `node tools/icons.cjs` renders `icon.png` and the home screen icons from it). The tab bar's More tab uses an ellipsis, not µ.
 - **Versions:** target Umbraco 19, 18 and 17. Each must keep passing.
 - **Priorities:** content editing first, then the Log Viewer and Search (index rebuilds). Everything else is secondary.
 - **Modals:** they stack from the right, as on desktop, with a strip of each layer showing on the left. They don't come up from the bottom.
