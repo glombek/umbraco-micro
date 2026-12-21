@@ -49,7 +49,7 @@ MICRO_UMBRACO=17 MICRO_BASE_URL=https://localhost:5052 npx playwright test
 
 `MICRO_UMBRACO` picks the version-specific checks: Search is a workspace on 19 and the Examine Management dashboard on 17 and 18. Straight after a fresh install the External index lacks the starter kit's pages; on 17 and 18 the Examine test rebuilds it and waits for the rebuild to finish.
 
-The test sites add a Blocks page to Clean's content, with a block grid, a single block and a rich text editor with blocks (`src/TestSiteContent`), for the block tests.
+The test sites add a Blocks page to Clean's content, with a block grid, a single block and a rich text editor with blocks (`src/TestSiteContent`), for the block tests, and a Collection page whose collection lists List before Grid and has a custom Summary column, for the collection tests.
 
 The suite logs in, then checks the phone layout at 390×844 and that desktop at 1280×800 still has core's layout. On the phone it covers the navigator, back and the rail, the drill-down, More, installability, modal stacking, dialogs fitting, renaming and publishing a page, Log Viewer and Search. Set `MICRO_BASE_URL`, `MICRO_USER` and `MICRO_PASSWORD` to run it elsewhere.
 
