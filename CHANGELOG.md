@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-21)
+
 - **A collection's List view shows its values.** Columns that truncate long text, such as Last edited and Updated by in the Blog collection, showed only a couple of letters on phones. Every column, including custom ones, now gets the card's full width.
 - **List rows look like blocks.** The icon sits beside the name, centred on it, the name lines up with the values under it, and the item's actions are one 44px … at the end of the name's line, opening the actions sheet (Create among them), instead of … and + on a line of their own.
 - **Collections open in their card view on phones,** when they have one, even if their configuration lists another view first. A view you pick is remembered as before.
