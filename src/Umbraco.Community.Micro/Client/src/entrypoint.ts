@@ -8,6 +8,7 @@ import { installCodeEditorMinimap } from './code-editor/code-editor-minimap.js';
 import { installEmptyFooter } from './footer/empty-footer.js';
 import { installBlockSortButtons } from './blocks/block-sort-buttons.js';
 import { installBlockActionsMenu } from './blocks/block-actions-menu.js';
+import { installCardViewFirst } from './collections/card-view-first.js';
 
 export const onInit: UmbEntryPointOnInit = (host) => {
 	installShell(host);
@@ -19,4 +20,5 @@ export const onInit: UmbEntryPointOnInit = (host) => {
 	installEmptyFooter();
 	installBlockSortButtons();
 	installBlockActionsMenu();
+	installCardViewFirst();
 };
