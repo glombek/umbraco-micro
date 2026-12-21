@@ -39,6 +39,11 @@ public class MicroTestContent(
 	public static readonly Guid PageTypeKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d05");
 	/// <summary>The page, as the tests open it (tests/e2e/specs/helpers.ts, BLOCKS).</summary>
 	public static readonly Guid PageKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d06");
+	public static readonly Guid CollectionDataTypeKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d07");
+	public static readonly Guid ItemTypeKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d08");
+	public static readonly Guid CollectionTypeKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d09");
+	/// <summary>A page whose collection lists List before Grid, with a custom column (helpers.ts, COLLECTION).</summary>
+	public static readonly Guid CollectionKey = new("4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5d0a");
 
 	// Umbraco's built-in Textstring data type.
 	private static readonly Guid TextstringKey = new("0cc0eba1-9960-42c9-bf9b-60e150b429ae");
@@ -62,17 +67,23 @@ public class MicroTestContent(
 				if (existing is null)
 				{
 					await CreateAsync();
+					logger.LogInformation("Created the Micro test page with block grid, single block and rich text blocks");
 				}
 				else if (!existing.Published)
 				{
 					contentService.Publish(existing, ["*"]);
 				}
-				else
-				{
-					return;
-				}
 
-				logger.LogInformation("Created the Micro test page with block grid, single block and rich text blocks");
+				IContent? collection = contentService.GetById(CollectionKey);
+				if (collection is null)
+				{
+					await CreateCollectionAsync();
+					logger.LogInformation("Created the Micro test collection");
+				}
+				else if (!collection.Published)
+				{
+					contentService.PublishBranch(collection, PublishBranchFilter.IncludeUnpublished, ["*"]);
+				}
 				return;
 			}
 			catch (Exception exception) when (attempt < 5)
@@ -128,6 +139,59 @@ public class MicroTestContent(
 		contentService.Publish(content, ["*"]);
 	}
 
+	/// <summary>
+	/// A page with three items under it, whose collection opens on List (first in its layouts) on a desktop, and
+	/// shows a custom property column (Summary) besides Last edited.
+	/// </summary>
+	private async Task CreateCollectionAsync()
+	{
+		await EnsureDataTypeAsync(CollectionDataTypeKey, "Micro Test Collection", Constants.PropertyEditors.Aliases.ListView,
+			"Umb.PropertyEditorUi.Collection", """
+			{
+				"pageSize": 50,
+				"orderBy": "updateDate",
+				"orderDirection": "desc",
+				"layouts": [
+					{ "name": "List", "collectionView": "Umb.CollectionView.Document.Table", "icon": "icon-list", "isSystem": true, "selected": true },
+					{ "name": "Grid", "collectionView": "Umb.CollectionView.Document.Grid", "icon": "icon-thumbnails-small", "isSystem": true, "selected": true }
+				],
+				"includeProperties": [
+					{ "alias": "updateDate", "header": "Last edited", "isSystem": true },
+					{ "alias": "summary", "header": "Summary", "isSystem": false }
+				]
+			}
+			""");
+
+		IContentType item = contentTypeService.Get(ItemTypeKey) ?? await CreateContentTypeAsync(
+			ItemTypeKey, "microTestItem", "Micro Test Item", isElement: false, "icon-document",
+			("summary", "Summary", TextstringKey));
+
+		IContentType collectionType = contentTypeService.Get(CollectionTypeKey) ?? await CreateContentTypeAsync(
+			CollectionTypeKey, "microTestCollection", "Micro Test Collection", isElement: false, "icon-thumbnails-small",
+			configure: type =>
+			{
+				type.ListView = CollectionDataTypeKey;
+				type.AllowedContentTypes = [new ContentTypeSort(item.Key, 0, item.Alias)];
+			});
+
+		IContent collection = contentService.Create("Collection", Constants.System.Root, collectionType);
+		collection.Key = CollectionKey;
+		contentService.Save(collection);
+		string[] summaries =
+		[
+			"A short summary.",
+			"A longer summary, which runs to more than one line on a phone so that it has to wrap or be cut short.",
+			"https://example.com/a-long-address-with-no-spaces-that-has-to-wrap-somewhere-on-a-narrow-screen",
+		];
+		for (int i = 0; i < summaries.Length; i++)
+		{
+			IContent child = contentService.Create($"Item {i + 1}", collection.Id, item);
+			child.SetValue("summary", summaries[i]);
+			contentService.Save(child);
+		}
+		contentService.PublishBranch(collection, PublishBranchFilter.IncludeUnpublished, ["*"]);
+	}
+
 	/// <summary>The key of the n-th block in a value (fixed, so the value is the same on every site).</summary>
 	private static Guid Key(int n) => new($"4d1c6f0e-6a0b-4f2e-9a51-0b7c1a3e5e{n:x2}");
 
@@ -172,6 +236,11 @@ public class MicroTestContent(
 
 	private async Task<IContentType> CreateContentTypeAsync(
 		Guid key, string alias, string name, bool isElement, string icon, params (string Alias, string Name, Guid DataType)[] properties)
+		=> await CreateContentTypeAsync(key, alias, name, isElement, icon, null, properties);
+
+	private async Task<IContentType> CreateContentTypeAsync(
+		Guid key, string alias, string name, bool isElement, string icon, Action<ContentType>? configure,
+		params (string Alias, string Name, Guid DataType)[] properties)
 	{
 		var contentType = new ContentType(shortStringHelper, Constants.System.Root)
 		{
@@ -188,6 +257,7 @@ public class MicroTestContent(
 				?? throw new InvalidOperationException($"No data type {dataTypeKey}");
 			contentType.AddPropertyType(new PropertyType(shortStringHelper, dataType, propertyAlias) { Name = propertyName }, "content", "Content");
 		}
+		configure?.Invoke(contentType);
 		var result = await contentTypeService.CreateAsync(contentType, Constants.Security.SuperUserKey);
 		if (!result.Success) throw new InvalidOperationException($"Couldn't create {name}: {result.Result}");
 		return contentType;
