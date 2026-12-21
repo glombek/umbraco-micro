@@ -236,9 +236,10 @@ export function patchCoreStyles() {
 		`,
 	);
 
-	// Touch screens can't hover, so actions that appear on hover (remove, copy, settings) are always shown.
+	// Touch screens can't hover, so actions that appear on hover (remove, copy, settings) are always shown;
+	// on a phone-sized screen too, where cards are the main view.
 	const showCardActions = css`
-		@media (hover: none) {
+		@media (hover: none), ${narrow} {
 			slot[name='actions'] {
 				opacity: 1 !important;
 			}

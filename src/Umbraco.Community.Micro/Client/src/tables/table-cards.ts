@@ -82,8 +82,9 @@ export function installTableCards() {
 				}
 				uui-table-row {
 					display: grid;
-					grid-template-columns: 44px minmax(0, 1fr);
+					grid-template-columns: 44px minmax(0, 1fr) auto;
 					grid-auto-flow: row dense;
+					align-items: center;
 					padding: var(--uui-size-space-3) 0;
 					border-top: 1px solid var(--uui-color-divider);
 				}
@@ -94,23 +95,34 @@ export function installTableCards() {
 					display: block;
 					grid-column: 2;
 					width: auto !important;
+					/* UUI clips text with max-width: 0, which only works in a table layout. */
+					max-width: none;
+					overflow-wrap: anywhere;
 					height: auto;
 					min-height: 0;
 					padding: 2px var(--uui-size-space-4) !important;
 					text-align: left !important;
 					border: 0;
 				}
-				/* The icon or checkbox cell, and the children indicator. */
+				/* The icon or checkbox cell, and the children indicator, beside the name. */
 				uui-table-cell:not([data-label]) {
 					grid-column: 1;
-					grid-row: 1 / span 20;
-					align-self: start;
-					padding: 2px 0 0 var(--uui-size-space-3) !important;
+					grid-row: 1;
+					padding: 0 0 0 var(--uui-size-space-3) !important;
 					text-align: center !important;
+				}
+				/* Columns without a name (the item's actions) end the name's row, as a block's … does. */
+				uui-table-cell[data-label=''] {
+					grid-column: 3;
+					grid-row: 1;
+					padding: 0 var(--uui-size-space-2) 0 0 !important;
+					--uui-button-height: 44px;
+					--micro-row-actions-shortcut: none;
+					--micro-row-actions-more-width: 44px;
 				}
 				/* Up and down buttons, side by side, in place of a sortable table's grip. */
 				:host([sortable]) uui-table-row {
-					grid-template-columns: 84px minmax(0, 1fr);
+					grid-template-columns: 84px minmax(0, 1fr) auto;
 				}
 				/* Rows to sort show their other columns as one small line each, without labels. */
 				:host([sortable]) uui-table-cell[data-label]::before {
@@ -148,6 +160,24 @@ export function installTableCards() {
 				uui-table-cell:not([data-label]) + uui-table-cell[data-label],
 				uui-table-row > uui-table-cell[data-label]:first-child {
 					font-weight: 700;
+					/* Core's names are compact buttons; without their padding they line up with the values below. */
+					--uui-size-2: 0px;
+				}
+			}
+		`,
+	);
+
+	// An item's actions in a table card: one … that opens all of them (the first, Create, among them), as a
+	// block's does. The table's actions cell sets these properties; other uses of the bundle keep both buttons.
+	patchElementStyles(
+		'umb-entity-actions-bundle',
+		css`
+			@media ${narrow} {
+				uui-action-bar > umb-entity-actions-dropdown ~ * {
+					display: var(--micro-row-actions-shortcut, revert-layer);
+				}
+				umb-entity-actions-dropdown {
+					min-width: var(--micro-row-actions-more-width, auto);
 				}
 			}
 		`,
