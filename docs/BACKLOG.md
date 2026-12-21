@@ -1,6 +1,6 @@
 # Backlog
 
-Open work, roughly in priority order. **Phase 1** is making Content (with Media), the Log Viewer and Search feel native on a phone. **Phase 2**, Settings and the other sections, waits until phase 1 is done. Each item is written to be turned into a GitHub issue. The known gaps in `README.md` are the user-facing side of several of these.
+Open work, roughly in priority order. **Phase 1** is making Content (with Media), the Log Viewer and Search feel native on a phone. **Phase 2**, Settings and the other sections, waits until phase 1 is done. Each item is written to be turned into a GitHub issue. The known gaps in `FEATURES.md` are the user-facing side of several of these.
 
 ## 0. Phase 1 polish: Content, Media, Log Viewer, Search
 
@@ -64,7 +64,7 @@ Everything has been checked in Chromium's phone emulation only. The owner will t
 - **Settings and the More tab:** on Settings, the More tab shows as active, because Settings isn't pinned to the tab bar. It's arguably correct; consider showing the current section's name.
 - **Name field focus ring:** a document's name field focuses itself when it opens, so its focus ring shows on phones. The keyboard doesn't open.
 - **Typing in other editors:** tapping a rich text editor's text hides the tab bar, and tapping a block's ⋯ in it doesn't (tested). The code editor hasn't been checked against the "only a tapped field counts" rule in `shell/typing.ts`.
-- **Long footers:** they still wrap at 360px with Close, or with long labels (README known gaps).
+- **Long footers:** they still wrap at 360px with Close, or with long labels (known gaps in `FEATURES.md`).
 - **Other packages' tables:** tables built with `uui-table` rather than `umb-table` aren't cards.
 
 ## 7. Release

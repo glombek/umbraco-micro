@@ -1,6 +1,7 @@
 {
   "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
-  "Title": "Umbraco Micro",
+  "Title": "Umbraco Micro - Mobile-friendly Backoffice",
+  "Description": "Makes the Umbraco backoffice work on a phone. On phone-sized screens it replaces the header with a tab bar, turns trees into full-width lists you drill into, and fits Umbraco's own editors, dialogs and tables to the screen, so editors can edit and publish content, check the logs and rebuild search indexes from their phone. Desktop is unchanged. No configuration or server code. For Umbraco 17, 18 and 19.",
   "Category": "Editor Tools",
   "PackageType": "Package",
   "LicenseTypes": ["Free"],

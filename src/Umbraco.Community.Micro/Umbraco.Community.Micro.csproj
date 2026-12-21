@@ -11,10 +11,10 @@
   <PropertyGroup>
     <PackageId>Umbraco.Community.Micro</PackageId>
     <Product>Umbraco.Community.Micro</Product>
-    <Title>Umbraco Micro</Title>
+    <Title>Umbraco Micro - Mobile-friendly Backoffice</Title>
     <Authors>Joe Glombek</Authors>
-    <Description>A phone-sized backoffice for Umbraco. On narrow screens it swaps the header, section sidebars and trees for a drill-down navigator, keeps the core editors, and stacks modals with a strip of each layer showing. For Umbraco 17, 18 and 19.</Description>
-    <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile</PackageTags>
+    <Description>Makes the Umbraco backoffice work on a phone: a tab bar instead of the header, trees as full-width lists you drill into, and Umbraco's own editors fitted to the screen. Desktop is unchanged. No configuration. For Umbraco 17, 18 and 19.</Description>
+    <PackageTags>umbraco;umbraco-marketplace;backoffice;mobile;phone;responsive</PackageTags>
     <!-- The release workflow sets the version from the tag. -->
     <Version>0.0.0-dev</Version>
     <PackageIcon>icon.png</PackageIcon>

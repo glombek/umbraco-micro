@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A clearer package listing.** The Umbraco Marketplace and NuGet call the package "Umbraco Micro - Mobile-friendly Backoffice", with a description that says what it does. The README is now a short page on what Micro does, why you'd install it and how, with screenshots; the full list of changes, how it works and how to develop it moved to `docs/FEATURES.md`, `docs/HOW-IT-WORKS.md` and `docs/DEVELOP.md`.
+- **Screenshots show on NuGet.** The README's images and links are absolute URLs on GitHub, as NuGet hid the relative ones as "not from trusted domains". CI checks they point at files that exist (`tools/check-listing.cjs`).
+
 ## 0.1.1 (2026-12-19)
 
 - **A new icon, closer to Umbraco's logo.** A white µ in Lato Bold, the font of umbraco.com and the backoffice, whose stems are about as thick as the U in Umbraco's logo, in a navy circle like that logo's, replacing the serif µ on a rounded square. The home screen icons match; on iOS and Android they fill the square, which the phone crops to its own shape. `node tools/icons.cjs` renders every PNG from `icon.svg`.

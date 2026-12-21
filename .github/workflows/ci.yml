@@ -25,6 +25,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: src/Umbraco.Community.Micro/Client/package-lock.json
+      - name: Check the README and Marketplace links
+        run: node tools/check-listing.cjs
       - name: Build the client
         working-directory: src/Umbraco.Community.Micro/Client
         run: npm ci && npm run build

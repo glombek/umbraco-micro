@@ -1,6 +1,6 @@
 # Working on Umbraco.Community.Micro
 
-Micro is an Umbraco package that replaces the backoffice's chrome on phones (under 800px wide or under 500px tall) and leaves desktop as core's backoffice. Read `README.md` first: what it does, how each piece works (the "How it works" table), how to run and test it, and the known gaps. `CHANGELOG.md` lists every change under Unreleased. `docs/BACKLOG.md` is the open work.
+Micro is an Umbraco package that replaces the backoffice's chrome on phones (under 800px wide or under 500px tall) and leaves desktop as core's backoffice. `README.md` is the short listing for people choosing the package; NuGet shows it too. The detail is in `docs/`: `FEATURES.md` (every change on a phone, and the known gaps), `HOW-IT-WORKS.md` (how each piece works) and `DEVELOP.md` (how to run and test it). Read those first. `CHANGELOG.md` lists every change under Unreleased. `docs/BACKLOG.md` is the open work.
 
 ## Where things stand
 
@@ -73,7 +73,8 @@ Micro is an Umbraco package that replaces the backoffice's chrome on phones (und
   - code;
   - a test;
   - a CHANGELOG Unreleased entry;
-  - the README updated where it describes the behaviour, the "How it works" table or a known gap;
+  - `docs/FEATURES.md` and `docs/HOW-IT-WORKS.md` updated where they describe the behaviour, how it works or a known gap, and the README only when the change belongs in its short summary;
   - screenshots retaken at 2x if they show the change.
 - **Commits:** small, with plain messages. Don't put model names in code, docs or commits.
+- **README links:** the README's images and links are absolute URLs on the default branch, because NuGet hides relative and untrusted images. `node tools/check-listing.cjs` (run in CI) checks them and the Marketplace screenshots.
 - **Style:** the client uses tabs, single quotes and Prettier's style. Some older specs use double quotes; follow the file you're in.
